@@ -19,3 +19,6 @@ Node simulated both independent six-card competition routes from setup to final 
 
 ## Version 1.3
 JavaScript syntax check and Node simulated room tests passed for 14 distinct default rooms, alias deduplication, existing saved room list migration, boiler-room outside-only choice, custom snug hiding choices and unchanged card numbering. No physical device gameplay retest.
+
+## Version 1.4
+Node simulated DOM tests passed: all 9,000 four-digit draws produce 32 unique cards; two phones with the same draw code receive disjoint six-card sets and distinct questions; 32 distinct manual security codes; all 14 rooms have at least ten location/clue combinations (197 total); cooperative and both competitive hunts from setup through final lock; correct card/answer points, incorrect attempt penalties, repeated hint/skip protection, manual result comparison and saved history after reset and reload; all 32 QR canvases generated, grouped into two 16-card print sections. Room migration regression and JavaScript syntax checks passed. Real phone camera and printer pagination still need a practical test.
