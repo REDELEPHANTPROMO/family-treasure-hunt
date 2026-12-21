@@ -41,3 +41,135 @@ window.PUZZLES=[
 ["easy","What has a neck but no head?","bottle|a bottle","It can hold a drink."],
 ["medium","What number is represented by the binary digits 1010?","10|ten","8 + 2."]
 ];
+
+// Christmas and general trivia. The category and puzzle-family fields let the
+// route planner give every hunt a varied selection rather than repeated sums.
+(function(){
+ const P=window.PUZZLES;
+ const add=(level,question,answer,hint,category='General knowledge',family=category)=>P.push([level,question,answer,hint,category,family]);
+ const rows=[
+ ['easy','What date is Christmas Day in the UK?','25 december|december 25|25th december|december 25th|25/12|25','It falls one day after Christmas Eve.'],
+ ['easy','What is the name of the reindeer with the shiny red nose?','rudolph|rudolf','His name begins with R.'],
+ ['easy','Which plant do people traditionally kiss underneath at Christmas?','mistletoe','It has white berries.'],
+ ['easy','What is traditionally placed on top of a Christmas tree to represent the Star of Bethlehem?','star|a star','It shines in the night sky.'],
+ ['easy','What day comes immediately after Christmas Day in Britain?','boxing day','It is on 26 December.'],
+ ['easy','What white winter weather is often associated with Christmas?','snow','It falls in flakes.'],
+ ['easy','What do people pull at a British Christmas dinner to find a paper hat and joke?','christmas cracker|christmas crackers|cracker|crackers','It makes a small bang.'],
+ ['easy','What red-and-white striped sweet is shaped like a walking stick?','candy cane|a candy cane','Two words; it is made of sugar.'],
+ ['easy','What bird is traditionally served as the main course at many British Christmas dinners?','turkey|a turkey','A large bird with a fan-shaped tail.'],
+ ['easy','Which colour is traditionally paired with green in Christmas decorations?','red','The colour of Santa’s usual suit.'],
+ ['easy','What fruit is famously left in many traditional Christmas stockings?','orange|an orange|satsuma|a satsuma','A round citrus fruit.'],
+ ['easy','What kind of calendar counts the days leading up to Christmas?','advent calendar|an advent calendar|advent','It usually has numbered doors.'],
+ ['easy','What are Santa’s little workshop helpers called?','elves|elf','They famously make toys.'],
+ ['easy','What vehicle does Father Christmas traditionally travel in?','sleigh|a sleigh|sled','Reindeer pull it.'],
+ ['easy','What is the snowman called in the animated Disney film Frozen?','olaf','His name begins with O.'],
+ ['medium','What is the first name of Scrooge in A Christmas Carol?','ebenezer','It begins with E.'],
+ ['medium','Which author wrote A Christmas Carol?','charles dickens|dickens','He also wrote Oliver Twist.'],
+ ['medium','How many gifts are given on the first day in The Twelve Days of Christmas?','1|one','Just the partridge.'],
+ ['medium','In The Twelve Days of Christmas, what kind of tree holds the partridge?','pear|pear tree|a pear tree','It bears a fruit.'],
+ ['medium','What is the name of the boy accidentally left behind in Home Alone?','kevin|kevin mccallister','His first name begins with K.'],
+ ['medium','Which composer wrote the music for The Nutcracker ballet?','tchaikovsky|pyotr tchaikovsky|peter tchaikovsky','He also composed Swan Lake.'],
+ ['medium','What is the name of the Grinch’s dog?','max','Three letters.'],
+ ['medium','What festive word means the four-week period leading up to Christmas in many Christian traditions?','advent','The same word appears on seasonal calendars.'],
+ ['medium','Which country is credited with the modern Christmas tree tradition?','germany','It is a European country whose capital is Berlin.'],
+ ['medium','What is the final day of the calendar year called?','new year’s eve|new years eve|new year eve|nye','It comes before New Year’s Day.'],
+ ['medium','Who plays Buddy in the Christmas film Elf?','will ferrell|ferrell','He also starred in Anchorman.'],
+ ['medium','What kind of pie is traditionally eaten in Britain at Christmas and filled with sweet mincemeat?','mince pie|mince pies','The name comes from the filling.'],
+ ['medium','What is the name of the ballet featuring Clara and a toy soldier?','the nutcracker|nutcracker','It shares its name with a device for opening nuts.'],
+ ['medium','How many sides does a typical snowflake have in its basic crystal symmetry?','6|six','The shape is hexagonal.'],
+ ['medium','In the nativity story, what town is associated with the birth of Jesus?','bethlehem','It begins with B.'],
+ ['hard','On what date is Twelfth Night traditionally observed when counting Christmas Day as the first day?','5 january|january 5|5th january|january 5th|5/1|5','Count twelve days inclusively from 25 December.'],
+ ['hard','If you open one calendar door daily from 1 December to 24 December, how many doors have you opened by the end of 18 December?','18|eighteen','Count inclusively.'],
+ ['hard','How many gifts are received in total across all twelve verses of The Twelve Days of Christmas, counting repeats?','364|three hundred and sixty four','Add the triangular numbers from 1 through 12.'],
+ ['hard','How many individual gifts are given in the final verse of The Twelve Days of Christmas?','78|seventy eight','Add 1 + 2 + 3 all the way to 12.'],
+ ['hard','What are the three gifts named in the traditional nativity story brought by the Magi? Enter them in the conventional order.','gold frankincense myrrh|gold frankincense and myrrh','Gold is first; the other two are aromatic substances.'],
+ ['hard','Which language gives us the festive greeting Feliz Navidad?','spanish','It is spoken in Spain and much of Latin America.'],
+ ['hard','What is the name of the final ghost to visit Scrooge in A Christmas Carol?','ghost of christmas yet to come|the ghost of christmas yet to come|ghost of christmas future|christmas yet to come|christmas future','It shows him a possible future.'],
+ ['hard','Which evergreen tree gives its name to a Christmas carol whose German title is O Tannenbaum?','fir|fir tree|christmas tree|a fir tree','A common type of Christmas tree.'],
+ ['hard','What is the name of the festive period from Christmas Day to the traditional eve of Epiphany?','twelve days of christmas|the twelve days of christmas|christmastide','It is also the title of a traditional carol.'],
+ ['hard','Complete this festive anagram: T R E H A W (a circular decoration).','wreath','It hangs on a door.'],
+ ['hard','A Christmas pudding is cut into eight equal pieces. Four people take one piece, then two more pieces are eaten. What fraction remains?','1/4|one quarter|a quarter|2/8|25%','Two of eight pieces remain.'],
+ ['medium','What are the traditional green leaves with prickly edges and bright red berries called?','holly','It is often paired with ivy.'],
+ ['easy','What do you hang by a fireplace for small Christmas presents?','stocking|christmas stocking|a stocking','It looks like a large sock.'],
+ ['medium','Which Christmas film features an enormous green character who initially dislikes the festivities?','the grinch|grinch|how the grinch stole christmas','His heart famously changes.'],
+ ['easy','What do you call a ball-shaped decoration hanging from a Christmas tree?','bauble|a bauble|ornament','It often shines or sparkles.'],
+ ['medium','What is the little figure traditionally made from gingerbread called?','gingerbread man|a gingerbread man|gingerbread person','It is shaped like a person.'],
+ ['medium','What is the traditional paper crown found inside a Christmas cracker usually made of?','paper|tissue paper','It is thin and easily torn.'],
+ ['easy','What animal pulls Santa’s sleigh in the usual Christmas story?','reindeer|a reindeer','It has antlers.'],
+ ['hard','A shop has 24 red baubles and 18 gold baubles. What is the red-to-gold ratio in its simplest form?','4:3|4 to 3|4/3','Divide both numbers by six.'],
+ ['medium','How many days elapse from 25 December to 1 January?','7|seven','Exactly one week.'],
+ ['easy','What is the name of the evening before Christmas Day?','christmas eve','It is 24 December.']
+ ];
+ rows.forEach(r=>add(...r,'Christmas','Christmas trivia'));
+ const general=[
+ ['easy','What is the capital of France?','paris','It is home to the Eiffel Tower.'],
+ ['easy','How many legs does a spider have?','8|eight','It is not an insect.'],
+ ['easy','What planet is known as the Red Planet?','mars','It is the fourth planet from the Sun.'],
+ ['easy','What is the largest ocean on Earth?','pacific|pacific ocean|the pacific','It lies between Asia and America.'],
+ ['easy','What is the largest land animal?','elephant|african elephant|african bush elephant','It has a trunk.'],
+ ['easy','How many players start on the pitch for one football team?','11|eleven','Including the goalkeeper.'],
+ ['easy','Which musical instrument typically has 88 black and white keys?','piano|a piano','It has pedals.'],
+ ['easy','What is frozen water called?','ice','It melts when warmed.'],
+ ['easy','Which animal is known for black and white stripes?','zebra|a zebra','It resembles a horse.'],
+ ['easy','Which direction is opposite north?','south','It begins with S.'],
+ ['medium','Which planet is the largest in our solar system?','jupiter','It has the Great Red Spot.'],
+ ['medium','How many bones are usually counted in an adult human skeleton?','206','Just over two hundred.'],
+ ['medium','What is the chemical symbol for gold?','au','From the Latin aurum.'],
+ ['medium','What is the capital of Canada?','ottawa','It is not Toronto or Vancouver.'],
+ ['medium','Which country is home to the city of Barcelona?','spain','It is in south-west Europe.'],
+ ['medium','What is the name of the longest river entirely in the UK?','severn|river severn|the severn','It flows into the Bristol Channel.'],
+ ['medium','What is the main language spoken in Brazil?','portuguese','It is also spoken in Portugal.'],
+ ['medium','Which instrument does a conductor traditionally hold?','baton|a baton','A small stick.'],
+ ['medium','What unit is used to measure electrical resistance?','ohm|ohms','Its symbol is omega.'],
+ ['medium','What is the capital of New Zealand?','wellington','It is at the southern end of the North Island.'],
+ ['hard','What is the smallest prime number greater than 100?','101','It is divisible only by itself and one.'],
+ ['hard','Which chemical element has the symbol Fe?','iron','Its Latin name is ferrum.'],
+ ['hard','What is the name of the process by which plants use light to produce sugars?','photosynthesis','It begins with photo.'],
+ ['hard','How many degrees are in the interior angles of a pentagon combined?','540|540 degrees','Divide it into three triangles.'],
+ ['hard','What is the capital of Iceland?','reykjavik|reykjavík','It starts with R.'],
+ ['hard','Which number is the only even prime number?','2|two','All other even numbers are divisible by two.'],
+ ['hard','Which SI base unit measures electric current?','ampere|amp|amps|amperes','Its symbol is A.'],
+ ['hard','What is the name of the imaginary line at zero degrees longitude?','prime meridian|greenwich meridian|the prime meridian','It runs through Greenwich.'],
+ ['hard','How many faces does a regular dodecahedron have?','12|twelve','Each face is a pentagon.'],
+ ['hard','Which of the Earth’s layers sits directly beneath its crust?','mantle|the mantle','It is above the core.']
+ ];
+ general.forEach(r=>add(...r,'General knowledge','General trivia'));
+ const wordRows=[
+ ['SNOW','WONS','Winter weather'],['FROST','TSORF','Ice crystals on a cold surface'],['GIFT','TFIG','Something given to another person'],['ELVES','SVLEE','Santa’s helpers'],['SLEIGH','HIGELS','Santa’s transport'],['HOLLY','YLOLH','Festive evergreen'],['CANDLE','DLNEAC','A source of light'],['RIBBON','BNIROB','Something used to tie a present'],['STAR','RATS','Something shining overhead'],['REINDEER','DEERREIN','A festive animal'],['TURKEY','KETRUY','Traditional feast bird'],['PUDDING','DGINPUD','A sweet Christmas dish'],['STOCKING','KINGSTOC','A festive item hung by the fireplace'],['GARLAND','DANGARL','A length of festive decoration'],['CRACKER','RAKCREC','Pulled at dinner'],['BAUBLE','BLEBAU','A tree decoration'],['CHIMNEY','NEYCHIM','Santa’s traditional entrance'],['ADVENT','VENTAD','Season before Christmas'],['TINSEL','SILNET','Sparkly decoration'],['MISTLETOE','TOEMISTLE','A festive plant']
+ ];
+ wordRows.forEach(([a,b,h])=>add(a.length<6?'easy':a.length<8?'medium':'hard','Unscramble '+b+': '+h+'.',a.toLowerCase(),'It begins with '+a[0]+'.','Christmas','Christmas anagram'));
+ // Deterministic, pre-built puzzle variations; no runtime AI or network.
+ // Preserve the original 40 indices so unfinished hunts remain valid.
+ const words=['garden','planet','bridge','castle','rocket','silver','window','forest','puzzle','treasure','rabbit','library','guitar','holiday','cottage','orange','diamond','picture','station','bicycle','kitchen','lantern','penguin','blanket','journey','compass','whistle','rainbow','mountain','waterfall','elephant','sunshine','umbrella','meadow','butterfly','backpack','telescope','keyboard','sandcastle','snowflake'];
+ const alpha='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+ for(let i=0;i<40;i++){
+  const w=words[i].toUpperCase(),shift=i%3+1;
+  const cipher=[...w].map(c=>alpha[(alpha.indexOf(c)+shift)%26]).join('');
+  add(i%3===0?'medium':'hard','Decode '+cipher+' by moving each letter '+shift+' place'+(shift===1?'':'s')+' backward in the alphabet.',w.toLowerCase(),'The first letter is '+w[0]+'.','Secret codes','Caesar cipher');
+  const nums=[...w].map(c=>alpha.indexOf(c)+1).join('–');
+  add(i%3===0?'easy':'medium','Decode '+nums+' using A=1, B=2, … Z=26.',w.toLowerCase(),'The first letter is '+w[0]+'.','Secret codes','Number alphabet');
+ }
+ for(let i=0;i<40;i++){
+  const a=i+3,b=i%8+3,c=i%9+2;
+  add('easy','A family has '+a+' gifts and buys '+b+' more. How many gifts do they now have?',String(a+b),'Add '+a+' and '+b+'.','Number puzzles','Addition');
+  add('medium','A box contains '+a+' packets with '+b+' chocolates each. How many chocolates are in the box?',String(a*b),'Multiply the number of packets by the chocolates in each.','Number puzzles','Multiplication');
+  add('hard','A £'+(20*(i+3))+' item is discounted by '+(5*c)+'%. What is the sale price in pounds?',String(20*(i+3)*(100-5*c)/100),'Subtract '+(5*c)+'% of the original price.','Number puzzles','Discount');
+  add('medium','Complete the sequence: '+[a,a+b,a+2*b,a+3*b].join(', ')+', ?',String(a+4*b),'Add '+b+' each time.','Logic','Arithmetic sequence');
+  const start=(9*60+i*7)%1440,duration=25+i*3,end=start+duration;
+  const time=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+  add('medium','A journey begins at '+time(start)+' and ends at '+time(end)+'. How many minutes does it take?',String(duration),'Subtract the starting time from the finishing time.','Number puzzles','Elapsed time');
+  add('hard','Three consecutive whole numbers add up to '+3*(i+8)+'. What is the largest?',String(i+9),'Divide the total by three to find the middle number.','Logic','Consecutive numbers');
+  add('easy','You have '+(3*a+b)+' sweets. You give '+b+' away. How many remain?',String(3*a),'Subtract '+b+' from '+(3*a+b)+'.','Number puzzles','Subtraction');
+  add('hard','Find the next number: '+[a,a+c,a+c+(c+2),a+c+(c+2)+(c+4)].join(', ')+', ?',String(a+c+(c+2)+(c+4)+(c+6)),'The differences increase by two each time.','Logic','Growing differences');
+  const m=3+i%5,t=5+i%7;
+  add('medium','You need '+m+' identical items at £'+t+' each. You pay with £'+(m*t+10+i)+'. How much change do you receive? Enter pounds.',String(10+i),'Calculate the total cost first.','Number puzzles','Change');
+  const n=i+9;
+  add('hard','What is '+n+' squared minus '+(n-1)+' squared?',String(2*n-1),'Use the difference of two squares, or multiply each number by itself.','Number puzzles','Square difference');
+ }
+ for(let i=0;i<30;i++){
+  const a=i+4,b=2+i%4;
+  add('easy','There are '+a+' stockings with '+b+' treats in each. How many treats are there?',String(a*b),'Multiply stockings by treats.','Christmas','Christmas arithmetic');
+  add('medium','A Christmas party has '+(a*b)+' mince pies to share equally between '+a+' guests. How many does each guest receive?',String(b),'Divide pies by guests.','Christmas','Christmas sharing');
+  add('hard','A shop sells '+a+' boxes of ornaments at £'+(b*4)+' per box. Everything is reduced by 25%. What is the total price in pounds?',String(a*b*3),'Pay three quarters of the original total.','Christmas','Christmas discount');
+ }
+})();
