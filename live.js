@@ -14,7 +14,7 @@ window.FamilyLive=(()=>{
  function archive(data){if(!profile?.token||session)return;const item={token:profile.token,kind,...data};if(!pending.some(x=>x.token===item.token&&x.gameId===item.gameId)){pending.push(item);persistPending()}flushArchive()}
  function saveProfile(){try{if(profile)localStorage.setItem(profileKey,JSON.stringify(profile));else localStorage.removeItem(profileKey)}catch{}paintProfile();flushArchive()}
  function forget(){suspended=false;session=null;remote=null;lastSend='';newest='';save();paint()}
- function link(){const u=new URL(location.href);u.search='';u.hash='';if(kind==='speed'&&['gamble','survival','bingo'].includes(pageMode))u.searchParams.set('mode',pageMode);u.searchParams.set('live',session.code);return u.href}
+ function link(){const u=new URL(location.href);u.search='';u.hash='';if(kind==='speed'){let variant=pageMode;try{variant=JSON.parse(remote?.invite||'{}').variant||pageMode}catch{}if(['gamble','survival','bingo'].includes(variant))u.searchParams.set('mode',variant)}u.searchParams.set('live',session.code);return u.href}
  function codeFrom(value){let s=String(value||'').trim();try{s=new URL(s).searchParams.get('live')||''}catch{}return /^[0-9a-f]{12}$/i.test(s)?s.toUpperCase():null}
  async function request(body){
   const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -74,6 +74,7 @@ window.FamilyLive=(()=>{
   const top=el('div');top.className='row';top.append(el('strong','Online game · '+session.code),btn('Share link',share),btn('Copy code',async()=>{try{await navigator.clipboard.writeText(session.code);status='Code copied';paint()}catch{prompt('Game code',session.code)}}));panel.append(top);
   if(status)panel.append(el('p',status));if(!remote){panel.append(el('p','Connecting…'),btn('Retry',()=>safe('read')),btn('Leave online game',forget));return}
   const v=remote;
+  const result=window.FamilyCelebrate?.liveResult(v);
   if(v.open){panel.append(el('h2','Waiting room'),el('p',v.names.length+' / '+v.limit+' players joined'+(v.host?' · You are the host':'')));
    for(let i=0;i<v.names.length;i++){const item=el('div');item.className='lobby-person';item.append(avatarNode(v.players[i+1]?.avatar),el('strong',v.names[i]));if(v.side===i+1)item.append(el('small','You'));if(v.host)item.append(btn('Remove',()=>{if(confirm('Remove '+v.names[i]+' from this waiting room?'))safe('lobby_remove',{side:i+1})}));panel.append(item)}
    if(!v.side)panel.append(btn(v.host?'Join as player':'Join with my profile',()=>safe('lobby_join')));
@@ -82,14 +83,15 @@ window.FamilyLive=(()=>{
    else panel.append(el('p',v.side?'You’re in! Wait for the host to prepare the game.':'Join to add your name and avatar.'));
    panel.append(btn('Close room on this phone',()=>{forget();adapter.leave?.()}));return;
   }
-  panel.append(el('p','Round '+v.round+' · '+(v.started?'In progress / results':'Waiting for players')+(v.host?' · Host':'')));
+  panel.append(el('p','Round '+v.round+' · '+(result?'Complete':v.started?'In progress / results':'Waiting for players')+(v.host?' · Host':'')));
   if(!v.side&&!v.limit){const picker=el('select');picker.append(new Option('Choose your team',''));v.names.forEach((n,i)=>{const o=new Option(n+(v.players[i+1]?' (taken)':''),i+1);o.disabled=!!v.players[i+1];picker.append(o)});picker.value=picked;picker.onchange=()=>{picked=picker.value};panel.append(picker,btn('Join team',()=>{if(picker.value)safe('join',{side:Number(picker.value)})}));}
   if(!v.side&&v.limit&&!v.host)panel.append(el('p','This game has already locked its players. Ask the host for the next new game.'));
+  if(result&&kind!=='speed'){const win=window.FamilyCelebrate.card(result,'live:'+v.code+':'+v.generation+':'+v.round);if(win)panel.append(win)}
   const ready=Object.values(v.players).filter(p=>p.ready).length;
   const rounds=[...new Set([...Object.values(v.scores).map(x=>x.round),v.round])].sort((a,b)=>a-b);
   const tbl=el('table'),head=el('tr');['Player / team',...rounds.map(r=>'R'+r),'Total','Status'].forEach(x=>head.append(el('th',x)));tbl.append(head);
   const rows=v.names.map((n,i)=>{const side=i+1,scores=Object.values(v.scores).filter(x=>x.side===side);return {n,side,total:scores.reduce((a,x)=>a+x.points,0),time:scores.reduce((a,x)=>a+x.seconds,0)}}).sort((a,b)=>b.total-a.total||a.time-b.time);
-  for(const {n,side,total} of rows){const row=el('tr'),who=el('td');if(v.players[side]?.avatar)who.append(avatarNode(v.players[side].avatar));who.append(el('span',n));row.append(who);rounds.forEach(r=>row.append(el('td',v.scores[r+':'+side]?.points??'—')));row.append(el('td',total),el('td',v.scores[v.round+':'+side]?.done?'Finished':v.players[side]?.ready?'Ready':v.players[side]?'Joined':'Not joined'));tbl.append(row)}
+  for(const {n,side,total} of rows){const row=el('tr'),who=el('td');if(result?.sides.includes(side))row.className='victory-row';if(v.players[side]?.avatar)who.append(avatarNode(v.players[side].avatar));who.append(el('span',n+(result?.sides.includes(side)?' 🏆':'')));row.append(who);rounds.forEach(r=>row.append(el('td',v.scores[r+':'+side]?.points??'—')));row.append(el('td',total),el('td',v.scores[v.round+':'+side]?.done?'Finished':v.players[side]?.ready?'Ready':v.players[side]?'Joined':'Not joined'));tbl.append(row)}
   const wrap=el('div');wrap.className='score-scroll';wrap.append(tbl);panel.append(wrap);
   if(!v.started&&v.side){const can=adapter?.canReady();panel.append(btn(v.players[v.side]?.ready?'Ready ✓':'I am ready',()=>safe('ready'),!can||v.players[v.side]?.ready))}
   if(v.host){if(!v.started)panel.append(btn('Start all players ('+ready+'/'+v.names.length+' ready)',()=>safe('start'),ready!==v.names.length));
