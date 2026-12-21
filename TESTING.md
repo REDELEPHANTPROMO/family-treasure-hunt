@@ -10,3 +10,6 @@
 3. Start a small 2-player, 1-card-each game. Hide the two cards, then test the camera and number fallback. Camera links must open in the same browser as the saved game.
 4. Refresh the page during the hunt and verify it returns to the same checkpoint.
 5. Finish the game, then start the real four-player hunt.
+
+## Version 1.1
+Node simulation passed: 711 unique question prompts, 50 rounds of route generation at 2/12/30 checkpoints, balanced mixed difficulty, Christmas allocation, single-level non-Christmas routes, reveal answer and continue, and all original route checks. Physical phone camera testing remains required.
