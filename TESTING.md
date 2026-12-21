@@ -16,3 +16,6 @@ Node simulation passed: 711 unique question prompts, 50 rounds of route generati
 
 ## Version 1.2
 Node simulated both independent six-card competition routes from setup to final code. Verified distinct card ranges and rejection of opposite-team cards, 2/2/2 difficulty and 2 Christmas questions, score and hint/reveal arithmetic, result comparison, and return to the cooperative menu. Original 12-card cooperative regression also passed. Test on the actual two phones before the family event.
+
+## Version 1.3
+JavaScript syntax check and Node simulated room tests passed for 14 distinct default rooms, alias deduplication, existing saved room list migration, boiler-room outside-only choice, custom snug hiding choices and unchanged card numbering. No physical device gameplay retest.
