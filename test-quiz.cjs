@@ -60,3 +60,9 @@ console.log('Question timers, refresh-safe deadline, automatic timeouts, per-que
 const liveDraft=phone();const liveToken=liveDraft.run("QuizEngine.encode({mode:'team',variant:'same',category:'Mixed',difficulty:'mixed',length:2,names:['Placeholder 1','Placeholder 2'],minutes:0,secondsPerQuestion:10,series:'draft-test',round:1,offsets:{}})");
 const built=liveDraft.run("FamilyLive.adapter.build({invite:"+JSON.stringify(liveToken)+",names:['Mark','Reindeer','Stars']})");
 const decoded=liveDraft.run("QuizEngine.decode("+JSON.stringify(built)+")");assert.deepEqual(Array.from(decoded.names),['Mark','Reindeer','Stars']);assert.equal(decoded.secondsPerQuestion,10);console.log('Live quiz player-selected roster and timer passed.');
+
+const solo=phone();solo.run("FamilyLive.profileName=()=> 'Mark'; FamilyLive.create=()=>{throw Error('Solo must not create a room')}; FamilyLive.archive = r=>{FamilyLive.archived=r}");
+solo.node('qSolo').click();assert.equal(solo.node('qName0').value,'Mark');assert.equal(solo.node('qCount'),undefined);solo.node('qLength').value='2';solo.node('qQuestionSeconds').value='10';solo.node('qPrepare').click();
+assert.equal(solo.state().stage,'play');assert.equal(solo.state().config.mode,'solo');assert.equal(solo.state().config.names.length,1);assert.equal(solo.node('qQuestionClock').textContent,'10s');
+solo.node('qSkip').click();solo.node('qNext').click();solo.node('qSkip').click();solo.node('qNext').click();assert.equal(solo.state().stage,'result');assert.equal(solo.run('FamilyLive.archived.points'),-2);assert(!solo.node('qSaveScores'));assert.equal(JSON.parse(solo.storage.get('sharpe-family-quiz-v1-history'))[0].mode,'solo');
+assert.match(fs.readFileSync('quiz.html','utf8'),/class="brand" href="\.\/\?menu=1"/);console.log('Solo quiz starts without a room, uses profile name, timer, scoring and history; home logo points to main games menu.');
