@@ -4,8 +4,18 @@ const QuizEngine=(()=>{
  const bank=PUZZLES.map((p,i)=>({id:'p'+i,p,category:p[4]||'Riddles & puzzles',choices:HuntQuestions.options[i]}));
  for(const [category,rows] of Object.entries(QUIZ_EXTRA))rows.forEach((r,i)=>{const [level,q,a,h,d]=r;bank.push({id:category+'-'+i,p:[level,q,a,h,category],category,choices:d?[a.split('|')[0],...d]:null})});
  const byId=new Map(bank.map(q=>[q.id,q]));
+ for(const q of bank)if(!categories.includes(q.category))categories.push(q.category);
+ const canonical=q=>q.p[1].toLowerCase().replace(/[^a-z0-9]/g,'');
+ const uniqueBank=bank.filter((q,i)=>bank.findIndex(x=>canonical(x)===canonical(q))===i);
  function shuffle(a,key){a=[...a];let x=2166136261;for(const c of String(key))x=Math.imul(x^c.charCodeAt(0),16777619)>>>0;for(let i=a.length-1;i>0;i--){x=(Math.imul(x,1664525)+1013904223)>>>0;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
- function eligible(category){return bank.filter(q=>category==='Mixed'?q.category!=='Christmas':q.category===category)}
+ function eligible(category){return uniqueBank.filter(q=>category==='Mixed'||q.category===category)}
+ function freshPool(c){return eligible(c.category).filter(q=>c.difficulty==='mixed'||q.p[0]===c.difficulty)}
+ function chooseFresh(c,seen=[]){
+  const pool=freshPool(c);if(pool.length<c.length)throw Error('Not enough unique questions. Choose more topics or fewer questions.');
+  const used=new Set(seen),chosen=new Set(),result=[];const order=items=>{const groups={};for(const q of shuffle(items,c.series+'|'+c.round+'|'+result.length)){(groups[q.category]??=[]).push(q)}const lists=shuffle(Object.values(groups),c.series+'|categories|'+c.round);const out=[];while(lists.some(a=>a.length))for(const a of lists)if(a.length)out.push(a.shift());return out};
+  let ordered=order(pool.filter(q=>!used.has(q.id))),reset=false;while(result.length<c.length){if(!ordered.length){ordered=order(pool.filter(q=>!chosen.has(q.id)));reset=true}const q=ordered.shift();if(!q)throw Error('Not enough unique questions');const item={id:q.id,choices:q.choices?shuffle(q.choices,c.series+'|'+c.round+'|'+q.id):null};if(reset){item.reset=pool.map(x=>x.id);reset=false}result.push(item);chosen.add(q.id)}return result;
+ }
+ function groupPlan(c,counts={}){const pool=freshPool(c),n=c.variant==='different'?c.names.length:1;if(pool.length<c.length*n)throw Error('Not enough unique questions for this group. Choose Same questions or fewer questions.');const items=shuffle(pool,c.series+'|'+c.round).sort((a,b)=>(counts[a.id]||0)-(counts[b.id]||0));return Array.from({length:n},(_,i)=>Array.from({length:c.length},(_,j)=>items[j*n+i].id))}
  function deck(config,key){
   const [level,format]=key.split(':');
   const pool=eligible(config.category).filter(q=>q.p[0]===level&&(format==='choice')===!!q.choices);
@@ -15,6 +25,7 @@ const QuizEngine=(()=>{
   return output;
  }
  function plan(config){
+  if(config.fresh){return {routes:config.fresh.map(r=>r.map(id=>{const q=byId.get(id);return {id,choices:q.choices?shuffle(q.choices,config.series+'|'+config.round+'|'+id):null}})),next:{...config.offsets}}}
   const count=config.variant==='different'?config.names.length:1, routes=Array.from({length:count},()=>[]),used={},next={...config.offsets},decks={};
   for(const level of levels)for(const format of ['choice','written']){const k=level+':'+format;decks[k]=deck(config,k)}
   for(let pos=0;pos<config.length;pos++){
@@ -35,17 +46,18 @@ const QuizEngine=(()=>{
   if(!Array.isArray(c.names)||c.names.length<(['solo','coop'].includes(c.mode)?1:2)||c.names.length>(['solo','coop'].includes(c.mode)?1:c.mode==='team'?4:10)||c.names.some(n=>typeof n!=='string'||!n.trim()||n.length>35)||new Set(c.names.map(n=>n.trim().toLowerCase())).size!==c.names.length)return false;
   if(c.secondsPerQuestion!==undefined&&![0,5,10,15,20,25,30,45,60].includes(c.secondsPerQuestion))return false;
   if(!Number.isInteger(c.length)||c.length<2||c.length>30||!Number.isInteger(c.minutes)||c.minutes<0||c.minutes>180||!Number.isSafeInteger(c.round)||c.round<1||c.round>10000||typeof c.series!=='string'||!/^[-\w]{1,80}$/.test(c.series)||!c.offsets||typeof c.offsets!=='object'||Array.isArray(c.offsets))return false;
+  if(c.fresh!==undefined){const n=c.variant==='different'?c.names.length:1,allowed=new Set(freshPool(c).map(q=>q.id));if(!Array.isArray(c.fresh)||c.fresh.length!==n||c.fresh.some(r=>!Array.isArray(r)||r.length!==c.length||r.some(id=>!allowed.has(id)))||new Set(c.fresh.flat()).size!==c.length*n)return false;}
   return Object.entries(c.offsets).every(([k,v])=>/^(easy|medium|hard):(choice|written)$/.test(k)&&Number.isSafeInteger(v)&&v>=0&&v<=1e12);
  }
  function encode(c){const bytes=new TextEncoder().encode(JSON.stringify(c));let s='';for(const b of bytes)s+=String.fromCharCode(b);return 'QUIZ1.'+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
- function decode(s){try{if(typeof s!=='string'||s.length>6000||!/^QUIZ1\.[A-Za-z0-9_-]+$/.test(s))return null;const raw=atob(s.slice(6).replace(/-/g,'+').replace(/_/g,'/'));const c=JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,b=>b.charCodeAt(0))));if(!valid(c))return null;plan(c);return c}catch{return null}}
+ function decode(s){try{if(typeof s!=='string'||s.length>20000||!/^QUIZ1\.[A-Za-z0-9_-]+$/.test(s))return null;const raw=atob(s.slice(6).replace(/-/g,'+').replace(/_/g,'/'));const c=JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,b=>b.charCodeAt(0))));if(!valid(c))return null;plan(c);return c}catch{return null}}
  function answer(q,raw){const p=byId.get(q.id).p;return q.choices?raw===p[2].split('|')[0]:HuntQuestions.matches(raw,p)}
  function points(entries){return entries.reduce((sum,e)=>sum+(e.correct?2:-1)-(e.hint?1:0),0)}
  function breakdown(entries,length,pendingHint=false){
   const correct=entries.filter(e=>e.correct).length,wrong=entries.filter(e=>!e.correct&&!e.skip).length,skipped=entries.filter(e=>e.skip&&!e.timeout).length,timedOut=entries.filter(e=>e.timeout).length,hints=entries.filter(e=>e.hint).length+Number(!!pendingHint);
   return {correct,wrong,skipped,timedOut,hints,unanswered:Math.max(0,length-entries.length),total:points(entries)-Number(!!pendingHint)};
  }
- return {categories,bank,byId,plan,valid,encode,decode,answer,points,breakdown};
+ return {categories,bank,byId,plan,valid,encode,decode,answer,points,breakdown,chooseFresh,groupPlan,freshPool};
 })();
 window.QuizEngine=QuizEngine;
 (function(){
@@ -58,7 +70,12 @@ window.QuizEngine=QuizEngine;
  function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{storageError=true;return false}}
  const blank=()=>({stage:'home'});let s=get(KEY,blank()),draft=null;
  if(!s||typeof s.stage!=='string')s=blank();
- function save(){put(KEY,s);window.FamilyLive?.update()}
+ const memoryKey=()=>KEY+'-seen-'+(FamilyLive.questionIdentity?.()||'guest');
+ let syncChain=Promise.resolve();
+ function memory(){return get(memoryKey(),{seen:[],pending:[]})}
+ function syncMemory(){const key=memoryKey();if(!FamilyLive.questionIdentity?.()||!FamilyLive.questionHistory)return Promise.resolve();syncChain=syncChain.catch(()=>{}).then(async()=>{let m=get(key,{seen:[],pending:[]});try{while(m.pending.length){if(key!==memoryKey())return;const event=m.pending[0];await FamilyLive.questionMark(event);m=get(key,{seen:[],pending:[]});m.pending.shift();put(key,m)}if(key!==memoryKey())return;const remote=await FamilyLive.questionHistory();if(key===memoryKey()&&Array.isArray(remote)){m=get(key,{seen:[],pending:[]});if(!m.pending.length){m.seen=remote;put(key,m)}}}catch{}});return syncChain}
+ function markQuestion(){if(s.stage!=='play'||!s.route?.[s.index])return;const item=s.route[s.index],key=memoryKey(),m=memory(),stamp=s.config.series+':'+s.config.round+':'+s.index;if(s.lastSeenStamp===stamp)return;s.lastSeenStamp=stamp;const reset=item.reset||[];if(reset.length)m.seen=m.seen.filter(id=>!reset.includes(id));if(!m.seen.includes(item.id)){m.seen.push(item.id);if(FamilyLive.questionIdentity?.())m.pending.push({id:item.id,reset})}put(key,m);if(FamilyLive.questionIdentity?.())syncMemory()}
+ function save(){markQuestion();put(KEY,s);window.FamilyLive?.update()}
  function move(stage){s.stage=stage;save();render();window.FamilyLive?.paint();window.scrollTo(0,0)}
  const panel=body=>'<section class="panel">'+body+'</section>';
  const button=(id,label,cls='full',disabled=false)=>'<button id="'+id+'" class="'+cls+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>';
@@ -89,7 +106,8 @@ window.QuizEngine=QuizEngine;
  async function prepare(){
   const d=readDraft(),config={...d,names:(FamilyLive.profileEnabled&&!single(d.mode)?d.names.slice(0,2):d.names).map(n=>n.trim()),series:('q-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)),round:1,offsets:{}};
   if(!E.valid(config))return error('Enter unique non-empty names, 2–30 questions and a time limit of 0–180 minutes.');
-  try{E.plan(config)}catch(e){let smaller=0;for(let n=config.length-1;n>=2;n--){try{E.plan({...config,length:n});smaller=n;break}catch{}}return error(e.message+(smaller?' With your other settings, try '+smaller+' questions.':''))}
+  try{if(single(config.mode)){config.fresh=[E.chooseFresh(config,memory().seen).map(q=>q.id)]}else if(FamilyLive.profileEnabled){config.fresh=E.groupPlan(config)}else E.plan(config)}catch(e){let smaller=0;for(let n=config.length-1;n>=2;n--){try{E.plan({...config,length:n});smaller=n;break}catch{}}return error(e.message+(smaller?' With your other settings, try '+smaller+' questions.':''))}
+  if(single(config.mode)&&FamilyLive.questionIdentity?.())await syncMemory();
   s={stage:'lobby',config,token:E.encode(config),host:true,side:0};if(config.mode==='solo'){start();return}remember(s.token);move('lobby');if(!single(config.mode))await FamilyLive.create(s.token,d.names,0);render()
  }
  function joinToken(raw){if(FamilyLive.codeFrom(raw)){FamilyLive.join(raw);return}FamilyLive.forget();
@@ -104,7 +122,7 @@ window.QuizEngine=QuizEngine;
   const side=single(c().mode)?0:remoteStart?s.side:Number($('qSide').value);
   if(!Number.isInteger(side)||side<0||side>=c().names.length)return error('Choose your name or team.');
   if(history().some(h=>h.series===c().series&&h.round===c().round&&h.side===side))return error('This participant already has a saved result for this round. Join the next round instead.');
-  const plan=E.plan(c());s.side=side;s.route=plan.routes[c().variant==='different'?side:0];s.entries=[];s.index=0;s.hint=false;s.started=Date.now();s.questionStarted=s.started;s.finished=null;s.response=null;move('play')
+  const plan=single(c().mode)?null:E.plan(c());s.side=side;s.route=single(c().mode)?E.chooseFresh(c(),memory().seen):plan.routes[c().variant==='different'?side:0];s.lastSeenStamp=null;s.entries=[];s.index=0;s.hint=false;s.started=Date.now();s.questionStarted=s.started;s.finished=null;s.response=null;move('play')
  }
  function scoreBreakdown(){return E.breakdown(s.entries||[],c()?.length||0,s.stage==='play'&&s.hint||s.stage==='result'&&s.pendingPenalty)}
  function score(){return scoreBreakdown().total}
@@ -148,7 +166,7 @@ window.QuizEngine=QuizEngine;
  }
  function nextRound(){
   if(!single(c().mode)&&roundRecords().length!==c().names.length)return error('Enter all participants’ results before carrying scores forward.');
-  const config={...c(),round:c().round+1,offsets:E.plan(c()).next};try{E.plan(config)}catch(e){let smaller=0;for(let n=config.length-1;n>=2;n--){try{E.plan({...config,length:n});smaller=n;break}catch{}}return error(e.message+(smaller?' With your other settings, try '+smaller+' questions.':''))}
+  const config={...c(),round:c().round+1,offsets:single(c().mode)?{}:E.plan(c()).next};delete config.fresh;try{if(single(c().mode))config.fresh=[E.chooseFresh(config,memory().seen).map(q=>q.id)];else E.plan(config)}catch(e){let smaller=0;for(let n=config.length-1;n>=2;n--){try{E.plan({...config,length:n});smaller=n;break}catch{}}return error(e.message+(smaller?' With your other settings, try '+smaller+' questions.':''))}
   s={stage:'lobby',config,token:E.encode(config),host:true,side:s.side};remember(s.token);move('lobby')
  }
  function clearQuizHistory(){
@@ -173,7 +191,7 @@ window.QuizEngine=QuizEngine;
   }else if(s.stage==='setup'){
    draft=s.draft||draft;
    const max=draft.mode==='team'?4:10;
-   out=panel('<h2>'+esc(labelMode(draft.mode))+'</h2><div class="quiz-form">'+(single(draft.mode)?'':label('qCount',draft.mode==='team'?'Maximum teams':'Maximum players')+select('qCount',options(Array.from({length:max-1},(_,i)=>i+2)),draft.names.length))+'<div '+(single(draft.mode)?'':'hidden')+'>'+draft.names.map((n,i)=>label('qName'+i,draft.mode==='solo'?'Your name':single(draft.mode)?'Group name':(draft.mode==='team'?'Team ':'Player ')+(i+1))+input('qName'+i,n,'text','maxlength="35"')).join('')+'</div>'+(single(draft.mode)?'':'<p class="muted">Players choose their own name and avatar when they join.</p>')+label('qCategory','Question topic')+select('qCategory',E.categories,draft.category)+label('qDifficulty','Difficulty')+select('qDifficulty',[['mixed','Mixed'],['easy','Easy'],['medium','Medium'],['hard','Hard']],draft.difficulty)+label('qLength','Questions per round')+input('qLength',draft.length,'number','min="2" max="30" step="1"')+label('qMinutes','Time limit (minutes, 0 = no limit)')+input('qMinutes',draft.minutes,'number','min="0" max="180" step="1"')+label('qQuestionSeconds','Time per question')+select('qQuestionSeconds',[[0,'No question timer'],...[5,10,15,20,25,30,45,60].map(n=>[n,n+' seconds'])],draft.secondsPerQuestion||0)+(single(draft.mode)?'':label('qVariant','Question allocation')+select('qVariant',[['same','Same questions for everyone'],['different','Different but balanced questions']],draft.variant))+msg()+'<p class="muted">Questions include written and multiple-choice answers. Single topics have smaller question banks; Mixed gives the most variety.</p>'+rules(true)+'<div class="stack">'+button('qPrepare',draft.mode==='solo'?'Start solo quiz':'Create quiz')+button('qMenu','Back','ghost full')+'</div></div>');
+   out=panel('<h2>'+esc(labelMode(draft.mode))+'</h2><div class="quiz-form">'+(single(draft.mode)?'':label('qCount',draft.mode==='team'?'Maximum teams':'Maximum players')+select('qCount',options(Array.from({length:max-1},(_,i)=>i+2)),draft.names.length))+'<div '+(single(draft.mode)?'':'hidden')+'>'+draft.names.map((n,i)=>label('qName'+i,draft.mode==='solo'?'Your name':single(draft.mode)?'Group name':(draft.mode==='team'?'Team ':'Player ')+(i+1))+input('qName'+i,n,'text','maxlength="35"')).join('')+'</div>'+(single(draft.mode)?'':'<p class="muted">Players choose their own name and avatar when they join.</p>')+label('qCategory','Question topic')+select('qCategory',E.categories,draft.category)+label('qDifficulty','Difficulty')+select('qDifficulty',[['mixed','Mixed'],['easy','Easy'],['medium','Medium'],['hard','Hard']],draft.difficulty)+label('qLength','Questions per round')+input('qLength',draft.length,'number','min="2" max="30" step="1"')+label('qMinutes','Time limit (minutes, 0 = no limit)')+input('qMinutes',draft.minutes,'number','min="0" max="180" step="1"')+label('qQuestionSeconds','Time per question')+select('qQuestionSeconds',[[0,'No question timer'],...[5,10,15,20,25,30,45,60].map(n=>[n,n+' seconds'])],draft.secondsPerQuestion||0)+(single(draft.mode)?'':label('qVariant','Question allocation')+select('qVariant',[['same','Same questions for everyone'],['different','Different but balanced questions']],draft.variant))+msg()+'<p class="muted">Questions are remembered between games. New questions are preferred until the selected pool is exhausted. Mixed offers the largest pool; some topics are multiple-choice only.</p>'+rules(true)+'<div class="stack">'+button('qPrepare',draft.mode==='solo'?'Start solo quiz':'Create quiz')+button('qMenu','Back','ghost full')+'</div></div>');
   }else if(s.stage==='join'){
    out=panel('<h2>Join a quiz</h2>'+label('qInvite','Paste the invitation link or code')+input('qInvite','')+label('qSaved','Saved invitations')+select('qSaved',[['','Select a saved quiz'],...invites().map(t=>{const i=E.decode(t);return [t,i.names.join(' / ')+' · round '+i.round+' · '+i.category]})],'')+msg()+'<div class="stack quiz-actions">'+button('qOpen','Open quiz')+button('qMenu','Back','ghost full')+'</div>');
   }else if(s.stage==='lobby'){
@@ -198,15 +216,16 @@ window.QuizEngine=QuizEngine;
  function tick(){if(!['play','review'].includes(s.stage))return;if(expired())return finish();if(questionExpired())return settle('',true,true);const clock=$('qClock');if(clock)clock.textContent=timeText(c().minutes?Math.max(0,c().minutes*60-seconds()):seconds());const qClock=$('qQuestionClock');if(qClock){const left=questionLeft();qClock.textContent=left+'s';const timer=$('qQuestionTimer');if(timer)timer.className='quiz-question-timer'+(left<=5?' urgent':'')}}
  setInterval(tick,500);
  const incoming=new URL(location.href).searchParams.get('quiz');
- render();FamilyLive.mount({
- build(v){const i=E.decode(v.invite);if(!i)throw Error('Invalid quiz settings');const config={...i,names:v.names,round:1,offsets:{}};if(!E.valid(config))throw Error('Invalid player names or group size');E.plan(config);return E.encode(config)},
+ if(s.route&&['play','review','result'].includes(s.stage)&&!s.lastSeenStamp){const m=memory(),ids=s.route.slice(0,(s.index??0)+1).map(q=>q.id);for(const id of ids)if(E.byId.has(id)&&!m.seen.includes(id)){m.seen.push(id);if(FamilyLive.questionIdentity?.())m.pending.push({id,reset:[]})}put(memoryKey(),m);if(FamilyLive.questionIdentity?.())syncMemory()}
+ markQuestion();put(KEY,s);render();FamilyLive.mount({
+ build(v){const i=E.decode(v.invite);if(!i)throw Error('Invalid quiz settings');const config={...i,names:v.names,round:1,offsets:{}};delete config.fresh;if(!E.valid(config))throw Error('Invalid player names or group size');if(FamilyLive.groupQuestions)return FamilyLive.groupQuestions(config).then(counts=>{config.fresh=E.groupPlan(config,counts);return E.encode(config)});E.plan(config);return E.encode(config)},
  enter(v,prev){const config=E.decode(v.invite);if(!config)return;const side=v.side-1;if(s.token===v.invite&&s.side===side&&['lobby','play','review','result'].includes(s.stage)){render();return}
   if(prev&&prev.generation!==v.generation){const old=c()?.series;put(HIST,history().filter(h=>h.series!==old))}
   s={stage:'lobby',config,token:v.invite,host:v.host,side};remember(s.token);move('lobby')},
  canReady:()=>s.stage==='lobby',
  start(v){if(s.stage==='lobby'&&s.token===v.invite&&s.side===v.side-1)start(true)},
  score(){if(s.token!==FamilyLive.remote()?.invite||!['play','review','result'].includes(s.stage))return null;return {points:score(),seconds:seconds(),done:s.stage==='result'}},
- next(v,reset){const i=E.decode(v.invite),config={...i,series:reset?'q-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10):i.series,round:reset?1:i.round+1,offsets:reset?{}:E.plan(i).next};E.plan(config);return E.encode(config)},
+ next(v,reset){const i=E.decode(v.invite),config={...i,series:reset?'q-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10):i.series,round:reset?1:i.round+1,offsets:reset?{}:E.plan(i).next};delete config.fresh;if(FamilyLive.groupQuestions)return FamilyLive.groupQuestions(config).then(counts=>{config.fresh=E.groupPlan(config,counts);return E.encode(config)});E.plan(config);return E.encode(config)},
  leave(){s=blank();move('home')}
  });if(incoming){const url=new URL(location.href);url.searchParams.delete('quiz');historyReplace(url);joinToken(incoming)}
  function historyReplace(url){window.history.replaceState(null,'',url.pathname+url.search+url.hash)}
