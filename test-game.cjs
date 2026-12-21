@@ -4,7 +4,7 @@ function phone(storage=new Map()){
  const nodes=new Map(),mk=id=>({id,value:'',innerHTML:'',dataset:{},listeners:{},addEventListener(k,f){this.listeners[k]=f},click(){this.listeners.click?.({preventDefault(){}})}});
  const app=mk('app');Object.defineProperty(app,'innerHTML',{get(){return this.html},set(html){this.html=html;for(const k of [...nodes.keys()])if(!['app','printLink','home','closeHelp'].includes(k))nodes.delete(k);for(const m of html.matchAll(/id="([^"]+)"/g))nodes.set(m[1],mk(m[1]))}});
  nodes.set('app',app);for(const k of ['printLink','home','closeHelp'])nodes.set(k,mk(k));
- const c=vm.createContext({console,TextEncoder,TextDecoder,URL,URLSearchParams,btoa,atob,setInterval(){},document:{getElementById:id=>nodes.get(id)||null},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},location:{search:'',hash:'',pathname:'/'},history:{replaceState(){}},confirm:()=>true,alert(){},navigator:{},scrollTo(){},addEventListener(){}});
+ const c=vm.createContext({FamilyLive:{active:()=>false,codeFrom:()=>null,forget(){},update(){},paint(){},mount(){},create(){return Promise.resolve(false)}},console,TextEncoder,TextDecoder,URL,URLSearchParams,btoa,atob,setInterval(){},document:{getElementById:id=>nodes.get(id)||null},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},location:{search:'',hash:'',pathname:'/'},history:{replaceState(){}},confirm:()=>true,alert(){},navigator:{},scrollTo(){},addEventListener(){}});
  c.window=c;vm.runInContext(questions,c);vm.runInContext(source,c);
  return {run:s=>vm.runInContext(s,c),node:id=>nodes.get(id),app,storage};
 }
@@ -38,7 +38,7 @@ const home=phone(),markup=home.app.innerHTML;
 assert.equal((markup.match(/<article class="mode-card /g)||[]).length,3);
 assert.match(markup,/mode-coop/);assert.match(markup,/mode-team/);assert.match(markup,/mode-quiz/);
 assert.match(markup,/id="quizMode" href="quiz.html"/);
-assert(fs.existsSync('quiz.html'));assert.match(fs.readFileSync('index.html','utf8'),/style.css\?v=8/);
+assert(fs.existsSync('quiz.html'));assert.match(fs.readFileSync('index.html','utf8'),/style.css\?v=9/);
 home.node('new').click();assert.equal(home.run('state.stage'),'config');
 const teamsHome=phone();teamsHome.node('competitive').click();assert.equal(teamsHome.run('state.stage'),'compMenu');
 console.log('Home screen: three equal cards, both hunt navigation buttons and quiz link verified.');
@@ -46,3 +46,4 @@ console.log('Home screen: three equal cards, both hunt navigation buttons and qu
 // Scoreboard reset removes saved hunt history only.
 const clearPhone=phone();clearPhone.run("putHistory([{name:'Cooperative',mode:'Cooperative',points:3,cards:2,seconds:10,date:new Date().toISOString()}])");clearPhone.node('scores').click();assert(clearPhone.node('clearHuntScores'));clearPhone.node('clearHuntScores').click();assert.equal(clearPhone.run('getHistory().length'),0);
 console.log('Saved hunt scoreboard clear passed.');
+
