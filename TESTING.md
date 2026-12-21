@@ -13,3 +13,6 @@
 
 ## Version 1.1
 Node simulation passed: 711 unique question prompts, 50 rounds of route generation at 2/12/30 checkpoints, balanced mixed difficulty, Christmas allocation, single-level non-Christmas routes, reveal answer and continue, and all original route checks. Physical phone camera testing remains required.
+
+## Version 1.2
+Node simulated both independent six-card competition routes from setup to final code. Verified distinct card ranges and rejection of opposite-team cards, 2/2/2 difficulty and 2 Christmas questions, score and hint/reveal arithmetic, result comparison, and return to the cooperative menu. Original 12-card cooperative regression also passed. Test on the actual two phones before the family event.
