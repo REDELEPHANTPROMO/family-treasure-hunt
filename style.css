@@ -16,3 +16,7 @@
 /* Random card selection and persistent scores. */
 .collection-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:left;gap:8px;margin:16px 0}.collection-list label{display:flex;align-items:center;gap:8px;border:1px solid #d8d6cb;border-radius:8px;padding:8px;margin:0;background:#fbfaf5}.collection-list input{width:20px;height:20px;flex:none;accent-color:#173b30}.score-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}th,td{padding:9px 6px;border-bottom:1px solid #e3dfd4}th{color:#173b30}td{white-space:nowrap}
 @media print{.print-sheet{break-after:page;page-break-after:always}.print-sheet:last-child{break-after:auto;page-break-after:auto}.print-sheet h2{font-size:15px;margin:0 0 4mm;text-align:center}.print-sheet .printgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:2mm}.print-sheet .qr-card{box-sizing:border-box;height:60mm;padding:2mm;overflow:hidden}.print-sheet .qr-card canvas{width:37mm;height:37mm;max-width:100%}.print-sheet .qr-card strong{font-size:12px;margin:2mm 0 1mm}.print-sheet .qr-card small{font-size:10px}.print-sheet .qr-card{break-inside:avoid}}
+
+/* Home-screen installation */
+#installGame[hidden]{display:none!important}
+.install-preview{display:block;border-radius:16px;margin:8px auto 16px}
