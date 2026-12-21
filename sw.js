@@ -1,23 +1,39 @@
 'use strict';
-const CACHE='sharpe-hunt-v3.0';
-const FILES=['./','./index.html','./style.css?v=13','./app.js?v=19','./puzzles.js?v=3','./qr.js','./celebrate.js?v=1','./live.js?v=7','./install.js?v=1','./manifest.webmanifest','./icon-192.png','./icon-512.png','./speed.html','./speed.js?v=4','./quiz.html','./quiz.css?v=3','./quiz-bank.js?v=3','./quiz.js?v=9'];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES))));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('sharpe-hunt-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
+// A complete, versioned app shell: a new worker only becomes active after all
+// assets have downloaded and the previous version's tabs have closed.
+const CACHE='sharpe-hunt-v3.1';
+const FILES=['./','./index.html','./style.css?v=13','./app.js?v=19','./puzzles.js?v=3','./qr.js','./celebrate.js?v=1','./live.js?v=8','./install.js?v=2','./manifest.webmanifest','./icon-192.png','./icon-512.png','./speed.html','./speed.js?v=4','./quiz.html','./quiz.css?v=3','./quiz-bank.js?v=3','./quiz.js?v=10'];
+const absolute=p=>new URL(p,self.registration.scope).href;
+const assets=new Set(FILES.map(absolute));
+const pages=new Set(['./','./index.html','./quiz.html','./speed.html'].map(absolute));
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(CACHE);
+ await cache.addAll(FILES.map(p=>new Request(absolute(p),{cache:'reload'})));
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ for(const key of await caches.keys())if(key.startsWith('sharpe-hunt-')&&key!==CACHE)await caches.delete(key);
+ await self.clients.claim();
+})()));
+self.addEventListener('message',event=>{
+ if(event.data!=='offline-status'||!event.ports[0])return;
+ event.waitUntil((async()=>{
+  try{const cache=await caches.open(CACHE);const files=await Promise.all(FILES.map(p=>cache.match(absolute(p))));event.ports[0].postMessage({ready:files.every(Boolean),version:CACHE})}
+  catch{event.ports[0].postMessage({ready:false})}
+ })());
+});
 self.addEventListener('fetch',event=>{
  if(event.request.method!=='GET')return;
  const url=new URL(event.request.url);
- if(url.origin!==self.location.origin || !url.pathname.startsWith(new URL(self.registration.scope).pathname))return;
- event.respondWith(fetch(event.request).then(response=>{
-   if(response.ok){const clone=response.clone();event.waitUntil(caches.open(CACHE).then(cache=>cache.put(event.request,clone)).catch(()=>{}))}
-   return response;
- }).catch(async()=>{
-   const cached=await caches.match(event.request);
-   if(cached)return cached;
-   if(event.request.mode==='navigate'){if(url.pathname.endsWith('/speed.html')){const speed=await caches.match('./speed.html');if(speed)return speed}if(url.pathname.endsWith('/quiz.html')){const quiz=await caches.match('./quiz.html');if(quiz)return quiz}const home=await caches.match('./');if(home)return home}
-   return new Response('This resource is not available offline.',{status:503});
- }));
+ if(url.origin!==self.location.origin)return;
+ // Ignore invitation/query parameters for the static HTML only, never cache
+ // server responses, and never replace an unknown route with the homepage.
+ if(event.request.mode==='navigate'){url.search='';url.hash='';if(!pages.has(url.href))return}
+ else if(!assets.has(url.href))return;
+ event.respondWith((async()=>{
+  const cache=await caches.open(CACHE);
+  const cached=await cache.match(url.href);
+  if(cached)return cached;
+  try{const response=await fetch(event.request);if(response.ok)await cache.put(url.href,response.clone());return response}
+  catch{return new Response('This app file is not available offline. Connect once to finish downloading the game.',{status:503})}
+ })());
 });
-
-
-
-
