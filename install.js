@@ -26,5 +26,5 @@
  document.getElementById('closeInstall')?.addEventListener('click',()=>document.getElementById('installDialog').close());
  const app=document.getElementById('app');
  if(app){new MutationObserver(update).observe(app,{childList:true});update()}
- if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Offline setup unavailable',err)));
+
 })();
