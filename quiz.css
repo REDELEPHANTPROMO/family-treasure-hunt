@@ -10,3 +10,6 @@
 .quiz-breakdown th,.quiz-breakdown td{padding:9px 5px;white-space:normal}
 .quiz-breakdown th:not(:first-child),.quiz-breakdown td:not(:first-child){text-align:right}
 .quiz-breakdown .quiz-total{background:#edf3eb;font-size:17px}.quiz-point-feedback{padding:10px;margin:10px 0;background:#eaf2e8;border-radius:9px;color:#173b30;font-size:14px}
+
+.quiz-question-timer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;background:#edf4ed;border:1px solid #bbd3bf;border-radius:12px;margin-bottom:14px;color:#173b30;font-weight:750}
+.quiz-question-timer strong{font-size:30px;font-variant-numeric:tabular-nums;line-height:1}.quiz-question-timer.urgent{background:#fceae8;color:#962f35;border-color:#e0a7a8}

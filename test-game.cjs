@@ -42,3 +42,7 @@ assert(fs.existsSync('quiz.html'));assert.match(fs.readFileSync('index.html','ut
 home.node('new').click();assert.equal(home.run('state.stage'),'config');
 const teamsHome=phone();teamsHome.node('competitive').click();assert.equal(teamsHome.run('state.stage'),'compMenu');
 console.log('Home screen: three equal cards, both hunt navigation buttons and quiz link verified.');
+
+// Scoreboard reset removes saved hunt history only.
+const clearPhone=phone();clearPhone.run("putHistory([{name:'Cooperative',mode:'Cooperative',points:3,cards:2,seconds:10,date:new Date().toISOString()}])");clearPhone.node('scores').click();assert(clearPhone.node('clearHuntScores'));clearPhone.node('clearHuntScores').click();assert.equal(clearPhone.run('getHistory().length'),0);
+console.log('Saved hunt scoreboard clear passed.');

@@ -45,3 +45,8 @@ Node syntax checks, simulated cooperative and two-team gameplay with custom time
 ## Version 2.2 — quiz scoring explanation
 - Before and during each round, the scoring rules are visible; feedback shows the question points and hint deduction. After each round, the separate right/wrong/skip/hint/unanswered subtotals add to the final score; newly saved local results retain this breakdown.
 - Automated tests confirm 11-point and 2-point examples, all deduction types, pending hint on expiry, total reconciliation, saved history, and all prior quiz and treasure hunt regressions. No scoring rules changed.
+
+## Version 2.3 — question timers and score resets
+- Optional host-selected 5, 10, 15, 20, 25, 30, 45 or 60-second question timers, separate from the round timer. Shared invitation includes the setting; deadline survives refresh. Time expiry scores −1, plus any hint deduction.
+- Host can reset a completed quiz competition to round 1 with a fresh invitation; separate clear buttons for saved quiz and hunt scores require confirmation, affect this phone only, and preserve the other game's history.
+- Tested automatic expiry, timer reload, score totals, history cleanup and fresh invitation. All previous quiz and hunt tests passed. Live multi-phone sync still requires a backend.
