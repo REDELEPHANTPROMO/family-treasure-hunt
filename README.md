@@ -1,21 +1,21 @@
 # The Sharpe Family Treasure Hunt
-A static, mobile-first party game for one shared phone. No accounts, backend, API keys, advertising, tracking or paid AI. Personal setup and progress are saved locally in the browser only.
+A static, mobile-first party game for one shared phone or two independent phones. No accounts, backend, API keys, advertising, tracking or paid AI. Personal setup and progress are saved locally in the browser only.
 
 ## Publish on GitHub Pages
 1. Create a **public** repository called `family-treasure-hunt` under the intended GitHub account.
 2. Upload the contents of this ZIP directly to the repository root (not inside another folder).
 3. In Settings → Pages, select Deploy from a branch → main → / (root), then Save.
 4. Open the address displayed in GitHub Pages. The connected account identified during development was REDELEPHANTPROMO; the proposed address is https://redelephantpromo.github.io/family-treasure-hunt/.
-5. On that website select QR cards. Confirm the permanent URL and generate 12 cards (or up to 30 for future hunts). Print, or save as PDF from the print dialog. **Do not print until the permanent URL is confirmed and working.** No final URL-specific cards are included in the ZIP.
+5. On that website select QR cards. Confirm the permanent URL and generate 32 cards (two A4 sheets of 16). Print, or save as PDF from the print dialog. **Do not print until the permanent URL is confirmed and working.** No final URL-specific cards are included in the ZIP.
 
 ## Christmas Day
-Print and cut the cards first. Start a hunt; default is Dad, Mum, Son and Daughter, 3 cards each, mixed puzzles, 60 minutes. Edit the names/rooms/settings as needed. Each player privately hides their assigned cards and registers a location. The phone passes to the next player after their turn. Once all cards are hidden, start the hunt and cooperate. The hider sits out their own search. Scan the right card or enter its printed number, solve each puzzle, then arrange the collected digits by slot to unlock the mystery. The timer counts real elapsed time and continues into overtime; it never ends the game automatically. Use a hint if stuck. Reveal the answer to see it and continue the hunt; revealing adds one hint penalty but does not block progress. Provide a real shared reward if desired.
+Print and cut the cards first. Start a hunt; default is Dad, Mum, Son and Daughter, 3 cards each, mixed puzzles, 60 minutes. Edit the names/rooms/settings as needed. Each player privately hides their assigned cards and registers a location. The phone passes to the next player after their turn. Once all cards are hidden, start the hunt and cooperate. The hider sits out their own search. Scan the right card or enter its printed three-digit security code, solve each puzzle, then arrange the collected digits by slot to unlock the mystery. The timer counts real elapsed time and continues into overtime; it never ends the game automatically. Use a hint if stuck. Reveal the answer to see it and continue the hunt; revealing costs one point but does not block progress. Provide a real shared reward if desired.
 
 ## Camera and privacy
-Native in-game QR scanning uses BarcodeDetector where supported. On browsers without this feature, use the phone's system camera, opening the link in the very same browser that holds the hunt, or type the two-digit card number into the game. The URL hash contains only the card number. A different browser, device or private session will not have the same hunt. The printed card number fallback always works. Keep the browser's site data until the hunt ends. Privacy is by taking turns and not looking; browser developer tools can reveal local game data, so this is not a cheat-proof or encrypted game. Duplicate hiding places are rejected. Custom automatic clues use a plain template if the location is unknown; a custom written riddle is preferable for unusual places.
+Native in-game QR scanning uses BarcodeDetector where supported. On browsers without this feature, use the phone's system camera, opening the link in the very same browser that holds the hunt, or type the three-digit security code into the game. The URL hash contains only the card number. A different browser, device or private session will not have the same hunt. The separate printed security code works as a fallback. Reprint the pack if you previously printed cards without these codes. Keep the browser's site data until the hunt ends. Privacy is by taking turns and not looking; browser developer tools can reveal local game data, so this is not a cheat-proof or encrypted game. Duplicate hiding places are rejected. Custom automatic clues use a plain template if the location is unknown; a custom written riddle is preferable for unusual places.
 
 ## Safety and replay
-Avoid unsafe hiding spots: no climbing, hot appliances, electrical equipment, private belongings or locked rooms. Walk on stairs. Use the same cards next year, with different locations and a shuffled route. Themes, difficulty and rooms are configurable. Up to 30 cards, 2–10 players, 1–5 per player. Version 1.1 includes 711 unique question prompts (handwritten trivia, riddles and deterministic puzzle variants), including 161 Christmas questions. A Christmas hunt uses approximately one third festive questions. Mixed balances easy, medium and hard; specific difficulty modes keep to that level. Recent questions are remembered locally where possible to reduce repeats. No paid AI is used.
+Avoid unsafe hiding spots: no climbing, hot appliances, electrical equipment, private belongings or locked rooms. Walk on stairs. Use the same cards next year, with different locations and a shuffled route. Themes, difficulty and rooms are configurable. Up to 32 cards, 2–10 players, 1–5 per player. Version 1.1 includes 711 unique question prompts (handwritten trivia, riddles and deterministic puzzle variants), including 161 Christmas questions. A Christmas hunt uses approximately one third festive questions. Mixed balances easy, medium and hard; specific difficulty modes keep to that level. Recent questions are remembered locally where possible to reduce repeats. No paid AI is used.
 
 ## Local test
 Serve the extracted folder with `python3 -m http.server 8000` and open http://localhost:8000. QR in-game camera needs a secure context (HTTPS or localhost); permanent QR printing requires https.
@@ -23,13 +23,21 @@ Serve the extracted folder with `python3 -m http.server 8000` and open http://lo
 QR generator is bundled from Kazuhiko Arase's MIT-licensed QRCode for JavaScript (Node adaptation from qrcode-terminal). See THIRD-PARTY-NOTICES.txt.
 
 
-## Version 1.2 – team competition (two independent phones)
+## Version 1.2 – historical team competition rules (superseded by 1.4)
 - Print the same twelve reusable cards. Cards 01–06 are Team 1/red; cards 07–12 are Team 2/blue. Existing QR codes work unchanged.
 - Start team competition on both phones. Select different team numbers and optional team names. Agree on allowed rooms.
 - Swap phones. Team 2 hides 01–06 and enters locations privately on Team 1’s phone; Team 1 hides 07–12 on Team 2’s phone. Swap phones back when finished. Do not reveal or move the opposing team’s cards.
 - Both press Start together, walk safely, and follow the clues. Each route has 2 easy, 2 medium, and 2 hard questions, including 2 Christmas questions. The question and hiding-place difficulty is not identical but the scoring mix is equivalent.
 - Cards found +10, correct answers easy +10 / medium +20 / hard +30, location or question hint −5, reveal answer −10 (and no points for that question). Wrong answer attempts cost nothing. Maximum score 180. Highest score wins; elapsed time breaks ties. Enter the other team’s result manually on either phone to compare.
-- Scores and progress stay on each device. There is no live leaderboard, shared storage, anti-cheat system or automatic synchronisation. Cooperative mode still works on one shared phone.
+- Scores and progress stay on each device. There is no live leaderboard, shared storage, anti-cheat system or automatic synchronisation. Cooperative mode still works on one shared phone or two independent phones.
 
 ## Version 1.3 – extra rooms
 New room options: Utility room, Boiler room (outside the door only), Snug and En-suite bathroom. Hall replaces Hallway and Main bathroom replaces Bathroom. The original bedrooms, study and other rooms remain; names are deduplicated case-insensitively. Existing saved room lists receive the additions when starting a new game; active hunts are not altered. The updated room list applies to both cooperative and team competition.
+
+## Version 1.4 – random reusable cards and saved scores
+- Print the same 32 neutral cards on two A4 sheets. QR links for existing card numbers remain valid; reprint for the full pack and three-digit manual codes. Codes are casual anti-guessing aids, not secure authentication.
+- Cooperative mode draws a unique random set. The private pass screen lists the selected cards in numeric order for easy collection.
+- Competition: Team 1 generates a shared four-digit draw code, Team 2 enters the same code and selects Team 2. The phones assign distinct sets of six cards and different questions of equal difficulty mix. Teams exchange phones, hide the other team's assigned cards, exchange back, and start together. No network synchronisation or accounts.
+- Both modes score +2 per found card and +2 per correct question; each location/puzzle hint, incorrect non-empty answer/card code and skip costs one point. A skipped question earns no answer points. Max six-card score 24. Highest score wins, elapsed time breaks ties.
+- Local scoreboard keeps up to 100 completed results across games on the same browser. Enter the opposing team's name, score and time to save their result too. Compare same-length games. Clearing browser data removes history.
+- Expanded place-specific riddle bank, selected randomly with recent clue history to avoid repeats. Custom locations still support direct clues and user-written riddles.
