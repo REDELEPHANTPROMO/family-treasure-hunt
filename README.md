@@ -77,3 +77,6 @@ Every participant can create a reusable profile with a name, emoji avatar or upl
 
 ## Version 2.6 — Home navigation and solo quiz
 The top-left logo and Home link open the main Family Games menu. An existing hunt is preserved and can be resumed from there instead of being deleted. Solo quiz uses the saved profile name by default and plays locally without creating an online room. The usual question settings, countdown, scoring and review apply; finished scores are saved locally and synced to the signed-in profile when online.
+
+### v2.7 — Fastest Finger First
+The fourth home-menu game is an online 2–4 player speed quiz with a spectator or playing host, existing player profiles and personal history. Choose Fastest Answer or Buzz In First, 2–20 questions, difficulty and 5–60 second question timers. Correct answers score 4/3/2/1 in server-received order; wrong answers −1 and unanswered 0. The buzzer gives one player up to five seconds; wrong answers or expiry release it. Supabase owns the question deck, deadline, buzzer lock and scores. A countdown hides the question until it opens; the shared network can still affect close races. Completed rounds are saved to profile history.
