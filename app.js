@@ -9,16 +9,27 @@ const templates={
 'Bedroom 1':[['Under a pillow','A soft place for sleepy heads conceals a secret.'],['On the bedside table','Find the little table that waits beside the bed.'],['Behind a curtain','Find the fabric guarding the window; look behind it.']],
 'Bedroom 2':[['Under a pillow','A soft place for sleepy heads conceals a secret.'],['On the bedside table','Find the little table that waits beside the bed.'],['Behind a curtain','Find the fabric guarding the window; look behind it.']],
 'Bedroom 3':[['Under a pillow','A soft place for sleepy heads conceals a secret.'],['On the bedside table','Find the little table that waits beside the bed.'],['Behind a curtain','Find the fabric guarding the window; look behind it.']],
-'Bathroom':[['Beside the mirror','I show you a familiar face every morning. Look beside me.'],['On a dry shelf','Look where small things can sit safely, away from the water.']],
-'Hallway':[['Beside the coat rack','Outside clothes wait here when you come home. Look beside them.'],['On a shelf','Where little things rest in the passage, look on a shelf.']],
+'Main bathroom':[['Beside the mirror','I show you a familiar face every morning. Look beside me.'],['On a dry shelf','Look where small things can sit safely, away from the water.']],
+'Hall':[['Beside the coat rack','Outside clothes wait here when you come home. Look beside them.'],['On a shelf','Where little things rest in the passage, look on a shelf.']],
 'Landing':[['On a shelf','At the top of the stairs, seek the place where little things rest.'],['Beside a picture frame','A moment frozen in time hangs or stands nearby. Search beside it.']],
-'Study':[['Under the desk','Where work happens, look beneath the writing surface.'],['Beside the computer','The machine that connects you to the world has a secret nearby.'],['On a bookshelf','A forest of stories stands in rows. Seek a secret among them.']]
+'Study':[['Under the desk','Where work happens, look beneath the writing surface.'],['Beside the computer','The machine that connects you to the world has a secret nearby.'],['On a bookshelf','A forest of stories stands in rows. Seek a secret among them.']],
+'Utility room':[['On a clear dry shelf','Find a dry, reachable shelf where everyday household things are kept.'],['Beside an empty laundry basket','Where clothes wait for their turn to be washed, look beside the basket.'],['Beside the door frame','Look beside the doorway, away from appliances and supplies.']],
+'Boiler room':[['Outside the door','Find the doorway to the room that helps keep the house warm. Look outside it; do not enter.']],
+'Snug':[['Behind a cushion','In the cosy room, look behind the soft place to rest.'],['Under a side table','Find the small table beside a comfortable seat; look beneath it.'],['On a reachable bookshelf','Look where stories are lined up in rows.']],
+'En-suite bathroom':[['Beside the mirror','In the bathroom attached to a bedroom, look beside the familiar reflection.'],['On a dry, reachable shelf','Find a shelf away from taps and water.']]
+
 };
 const themes={Christmas:['The Christmas Heist','A mischievous mystery-maker has hidden the festive treasure behind a secret four-digit lock. Follow the trail of evidence to recover it.'],Birthday:['The Birthday Mystery','The surprise has disappeared! Follow the trail to recover it.'],Easter:['The Missing Golden Egg','Track the golden egg through a trail of challenges.'],Halloween:['The Haunted House Mystery','A mysterious visitor has hidden the treasure. Follow the clues to break the secret lock.'],General:['The Secret Treasure','A hidden treasure awaits. Follow the trail and crack its secret code.']};
 const defaultRooms=Object.keys(templates);
-const defaults=()=>({version:1,stage:'home',settings:{theme:'Christmas',names:['Dad','Mum','Son','Daughter'],per:3,difficulty:'mixed',minutes:60,rooms:defaultRooms},records:[],hints:0});
+const requestedRooms=['Lounge','Dining room','Kitchen','Utility room','Boiler room','Snug','En-suite bathroom','Main bathroom','Hall','Landing'];
+function canonicalRoom(value){const name=String(value||'').trim();const key=name.toLowerCase().replace(/[-–]/g,' ').replace(/\s+/g,' ');if(key==='hallway'||key==='hall way')return 'Hall';if(key==='bathroom'||key==='main bathroom')return 'Main bathroom';if(['ensuite','en suite','ensuite bathroom','en suite bathroom'].includes(key))return 'En-suite bathroom';return defaultRooms.find(x=>x.toLowerCase()===name.toLowerCase())||name}
+function uniqueRooms(list){let seen=new Set();return list.map(canonicalRoom).filter(x=>{const k=x.toLowerCase();if(!k||seen.has(k))return false;seen.add(k);return true})}
+function upgradeRooms(settings){if(!settings)return settings;let rooms=uniqueRooms(Array.isArray(settings.rooms)?settings.rooms:defaultRooms);if(settings.roomCatalogVersion!==2)rooms=uniqueRooms([...rooms,...requestedRooms]);return {...settings,rooms,roomCatalogVersion:2}}
+
+const defaults=()=>({version:1,stage:'home',settings:{theme:'Christmas',names:['Dad','Mum','Son','Daughter'],per:3,difficulty:'mixed',minutes:60,rooms:defaultRooms,roomCatalogVersion:2},records:[],hints:0});
 let state;let view='';let cameraStream=null;let cameraLoop=0;let storageFailed=false;
 try{state=JSON.parse(localStorage.getItem(KEY))||defaults();if(state.version!==1)state=defaults()}catch{state=defaults()}
+if(['home','config','compConfig'].includes(state.stage)){state.settings=upgradeRooms(state.settings);if(state.coopSettings)state.coopSettings=upgradeRooms(state.coopSettings);save()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageFailed=false}catch{storageFailed=true}}
 function flash(msg,id='feedback'){const e=$(id);if(e){e.textContent=msg;e.className='error';e.hidden=false}}
 function panel(html){return '<section class="panel">'+html+'</section>'}
@@ -35,7 +46,7 @@ function teamRange(){return pad(cardNumber(0))+'–'+pad(cardNumber(5))}
 function teamLabel(){return state.team?.name||'Team '+(state.team?.side||1)}
 function teamColour(){return state.team?.side===2?'blue':'red'}
 function teamPanel(){return '<div class="team-strip '+teamColour()+'"><strong>'+esc(teamLabel())+'</strong><span>Cards '+teamRange()+'</span></div>'}
-function reset(){if(state.stage!=='home'&&!confirm('End this hunt and delete its saved progress?'))return;const settings=state.coopSettings||state.settings;state=defaults();state.settings=settings;transition('home')}
+function reset(){if(state.stage!=='home'&&!confirm('End this hunt and delete its saved progress?'))return;const settings=upgradeRooms(state.coopSettings||state.settings);state=defaults();state.settings=settings;transition('home')}
 function compScore(){
  const completed=state.route?.slice(0,state.index)||[],weights={easy:10,medium:20,hard:30};
  const found=completed.length+(state.stage==='puzzle'?1:0);
@@ -105,9 +116,9 @@ function format(sec){return Math.floor(sec/60)+':'+pad(sec%60)}
 function tick(){const e=$('clock');if(!e||!state.started)return;let t=Math.floor((Date.now()-state.started)/1000);let limit=state.settings.minutes*60;e.textContent=limit?(t>=limit?'Overtime '+format(t-limit):format(limit-t)):format(t)+' elapsed'}
 setInterval(tick,500);
 function on(id,handler,event='click'){const e=$(id);if(e)e.addEventListener(event,handler)}
-function configSnapshot(){const s=state.settings;return {...s,theme:$('theme').value,names:Array.from({length:s.names.length},(_,i)=>$('name'+i)?.value.trim()||'Player '+(i+1)),per:+$('per').value,difficulty:$('difficulty').value,minutes:+$('minutes').value,rooms:[...new Set($('rooms').value.split('\n').map(x=>x.trim()).filter(Boolean))]}}
-function setPlace(){const items=templates[$('room').value]||[];$('placeWrap').innerHTML=select('place',[...items.map(x=>x[0]),['custom','Custom hiding place']],items[0]?.[0]||'custom');on('place',updateClue,'change');updateClue()}
-function selection(){const room=$('room').value,mode=$('mode').value,custom=$('place').value==='custom',place=custom?$('custom').value.trim():$('place').value;const template=(templates[room]||[]).find(x=>x[0]===place);const clue=mode==='own'?$('own').value.trim():mode==='auto'&&template?template[1]+' (Room: '+room+')':(place?'Your next secret is in '+room+'. Look '+place.toLowerCase()+'.':'Enter a hiding place.');return {room,place,clue,mode}}
+function configSnapshot(){const s=state.settings;return {...s,theme:$('theme').value,names:Array.from({length:s.names.length},(_,i)=>$('name'+i)?.value.trim()||'Player '+(i+1)),per:+$('per').value,difficulty:$('difficulty').value,minutes:+$('minutes').value,rooms:uniqueRooms($('rooms').value.split('\n'))}}
+function setPlace(){const room=canonicalRoom($('room').value),items=templates[room]||[];$('placeWrap').innerHTML=select('place',[...items.map(x=>x[0]),...(room==='Boiler room'?[]:[['custom','Custom hiding place']])],items[0]?.[0]||'custom')+(room==='Boiler room'?'<p class="hint">For safety, place the card outside the boiler-room door only; never enter or touch the boiler, pipes or equipment.</p>':'');on('place',updateClue,'change');updateClue()}
+function selection(){const room=$('room').value,mode=$('mode').value,custom=$('place').value==='custom',place=custom?$('custom').value.trim():$('place').value;const template=(templates[canonicalRoom(room)]||[]).find(x=>x[0]===place);const clue=mode==='own'?$('own').value.trim():mode==='auto'&&template?template[1]+' (Room: '+room+')':(place?'Your next secret is in '+room+'. Look '+place.toLowerCase()+'.':'Enter a hiding place.');return {room,place,clue,mode}}
 function updateClue(){$('customWrap').hidden=$('place').value!=='custom';$('ownWrap').hidden=$('mode').value!=='own';let x=selection();$('preview').textContent=x.clue||'Your riddle will appear here.'}
 function puzzleCategory(p){return p[4]||'Riddles & puzzles'}
 function puzzleFamily(p){return p[5]||'Classic riddles'}
@@ -135,8 +146,8 @@ function answer(){let item=state.route[state.index],p=PUZZLES[item.puzzle];if(p[
 function advance(){state.index++;transition(state.index===state.route.length?'final':'hunt')}
 function handleCardHash(){const m=location.hash.match(/^#card=(\d{1,2})$/);if(!m)return;history.replaceState(null,'',location.pathname+location.search);if(state.stage==='hunt'&&!view){cardCheck(m[1])}else if(state.stage==='puzzle'){flash('You already found the card. Solve the current puzzle.')}else{alert('Card '+pad(+m[1])+' scanned. Open this game on the phone assigned to your hunt to start or continue.');}}
 async function scan(){if(!('BarcodeDetector'in window)||!navigator.mediaDevices?.getUserMedia){flash('Camera scanning is not supported in this browser. Use the phone camera or enter the printed card number.');return}let session=++cameraLoop;$('scanner').hidden=false;try{let detector=new BarcodeDetector({formats:['qr_code']});let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});if(session!==cameraLoop){stream.getTracks().forEach(t=>t.stop());return}cameraStream=stream;let vid=$('video');vid.srcObject=stream;await vid.play();$('scanStatus').textContent='Point at the printed QR card.';while(session===cameraLoop){let results=await detector.detect(vid);for(const r of results){let u;try{u=new URL(r.rawValue)}catch{continue}let m=u.hash.match(/^#card=(\d{2})$/);if(m&&u.origin===location.origin&&u.pathname.replace(/index\.html$/,'')===location.pathname.replace(/index\.html$/,'')){stopCamera();$('scanner').hidden=true;cardCheck(m[1]);return}}await new Promise(r=>setTimeout(r,200))}}catch{if(session===cameraLoop){stopCamera();$('scanner').hidden=true;flash('Could not access the camera. Enter the printed number instead.')}}}
-function wire(){on('new',()=>{state.mode='cooperative';transition('config')});on('competitive',()=>transition('compConfig'));on('compNext',()=>{
- const side=+$('teamSide').value,name=$('teamName').value.trim()||(side===1?'Team Reindeer':'Team Snowmen'),rooms=[...new Set($('compRooms').value.split('\n').map(x=>x.trim()).filter(Boolean))];
+function wire(){on('new',()=>{state.settings=upgradeRooms(state.settings);state.mode='cooperative';transition('config')});on('competitive',()=>{state.settings=upgradeRooms(state.settings);transition('compConfig')});on('compNext',()=>{
+ const side=+$('teamSide').value,name=$('teamName').value.trim()||(side===1?'Team Reindeer':'Team Snowmen'),rooms=uniqueRooms($('compRooms').value.split('\n'));
  if(!rooms.length)return flash('Enter at least one allowed room.');
  state.coopSettings={...state.settings};state.mode='competitive';state.team={side,name};state.settings={...state.settings,theme:'Christmas',difficulty:'mixed',minutes:0,rooms};state.records=[];transition('pass')
 });on('compare',()=>{
@@ -148,7 +159,7 @@ function wire(){on('new',()=>{state.mode='cooperative';transition('config')});on
  else if(m.value===''||s.value===''||!Number.isInteger(minutes)||!Number.isInteger(seconds)||minutes<0||seconds<0||seconds>59){e.textContent='The scores are tied. Enter the other team’s completion time.';e.className='hint';e.hidden=false;return}
  else result=sec===minutes*60+seconds?'🤝 It’s a draw!':sec<minutes*60+seconds?'🏆 '+teamLabel()+' wins on time!':'The other team wins on time!';
  e.textContent=result;e.className='good';e.hidden=false;
-});on('help',()=>$('helpDialog').showModal());on('printHome',openPrint);on('reset',reset);on('again',()=>{const wasComp=isComp(),settings=state.coopSettings||state.settings;state=defaults();state.settings=settings;transition(wasComp?'home':'config')});
+});on('help',()=>$('helpDialog').showModal());on('printHome',openPrint);on('reset',reset);on('again',()=>{const wasComp=isComp(),settings=upgradeRooms(state.coopSettings||state.settings);state=defaults();state.settings=settings;transition(wasComp?'home':'config')});
 on('count',()=>{let s=configSnapshot(),n=+$('count').value;while(s.names.length<n)s.names.push('Player '+(s.names.length+1));s.names=s.names.slice(0,n);state.settings=s;save();render()},'change');
 on('configNext',()=>{const s=configSnapshot();if(s.names.length*s.per>30)return flash('Choose a maximum of 30 cards in total.');if(!s.rooms.length)return flash('Enter at least one room.');if(new Set(s.names.map(n=>n.toLowerCase())).size!==s.names.length)return flash('Choose a different name for each player.');state.settings=s;state.records=[];transition('pass')});
 on('hideReady',()=>transition('hide'));if(state.stage==='hide'){setPlace();on('room',setPlace,'change');on('mode',updateClue,'change');on('custom',updateClue,'input');on('own',updateClue,'input')}
