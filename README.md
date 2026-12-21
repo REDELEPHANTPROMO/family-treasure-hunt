@@ -55,3 +55,9 @@ Both game modes now accept any whole number of minutes from 0 to 1440. Use 0 to 
 - Questions are different across teams using the same new game code and equal difficulty mix. Each team’s hiding locations and scores stay on its own phone. The same location may be used by another team without a warning; don't move other cards. Within one hiding turn, duplicate locations and registered card IDs are rejected.
 - Optional prize: select a card as the final destination while hiding, or the last registered card becomes the final destination. Place the prize there. All earlier checkpoints are shuffled and the final evidence lock remains.
 - Enter other teams’ scores and times to finish the leaderboard. Results and team names persist locally; choose next round to keep totals, or a new game to keep names without totals. No live sync: each phone must enter the same game code and manually enter scores. Existing cooperative mode, timer, penalties and score history remain.
+
+
+## Version 1.7 – saved shared codes and competition difficulty
+- Competitive games offer Mixed (default), Easy and Hard. New eight-digit codes encode this choice as well as the existing game settings. Existing seven-digit codes remain valid and use Mixed.
+- Save generated or entered codes, select them from Saved codes, and copy or share them on any team phone. Continuing to private setup also saves the code. The current code stays visible during play and survives reloads; generating a new code does not remove saved codes.
+- Codes are stored locally on each phone and share settings, not results or hiding locations. Continue using the same link and enter other teams' scores manually.
