@@ -27,3 +27,28 @@
 .result-entry{border:1px solid var(--line);border-radius:12px;padding:12px;margin:16px 0;min-width:0}
 .result-entry legend{font-weight:750;padding:0 6px}
 #drawCode{font-size:1.4rem;font-weight:800;letter-spacing:.08em;min-width:0}
+
+
+/* Version 1.8: invitation flow and live scores */
+button,.secondary,.competition-card button{background:#1d593d;color:#fff;transition:background .15s,transform .12s,box-shadow .15s}
+button.ghost{background:transparent;color:inherit}
+button.danger{background:#a33b40;color:#fff}
+button:active:not(:disabled){background:#a33b40;color:#fff;transform:scale(.98)}
+button:focus-visible{outline:3px solid #d9ab57;outline-offset:3px}
+.choice-card{border:1px solid #dce2d6;border-radius:14px;padding:16px;margin:12px 0;background:#f7f9f4}
+.choice-card p{color:#637269;margin-bottom:12px}
+.invite-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:15px 0;padding:12px;border-radius:12px;background:#eef2eb}
+.invite-summary div{display:grid;gap:3px}
+.invite-team-list{display:grid;gap:8px;margin-bottom:16px}
+.invite-team-list>div{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+.invite-team-list small{margin-left:auto}
+.team-dot{width:12px;height:12px;border-radius:50%;flex:none;background:#a33b40}.team-dot.blue{background:#245d91}.team-dot.green{background:#296445}.team-dot.purple{background:#69478c}
+.game-invite{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px}
+.game-invite summary{font-size:13px;font-weight:700;cursor:pointer;color:#365346}
+.game-invite[open] summary{margin-bottom:10px}
+.live-header{position:sticky;top:0;z-index:10;display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px;background:#173b30;color:#fff;border:1px solid #32624c;border-radius:13px;padding:12px 9px;margin-bottom:12px;box-shadow:0 3px 12px #173b3033;text-align:center}
+.live-header>div{min-width:0;display:grid;gap:3px;align-content:start}
+.live-header small{color:#d7e6d9;font-size:11px}
+.live-header strong{font-variant-numeric:tabular-nums;font-size:clamp(16px,4.4vw,23px);line-height:1.2;overflow-wrap:anywhere}
+.live-header #liveScore{color:#f2d093}
+.round-winners{padding-left:20px;line-height:1.6}
