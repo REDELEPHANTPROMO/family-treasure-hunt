@@ -1,0 +1,12 @@
+# Development verification
+- JavaScript syntax checked with Node.
+- Simulated DOM interaction test passed: private four-player setup, custom riddle, 12 unique shuffled checkpoints and puzzles, wrong-card rejection, clue hint, answer checking, final evidence collection and code unlocking.
+- QR generation tested with an example HTTPS URL (12 and 30 cards); confirmation required before generation. No final permanent QR set generated.
+- Real browser visual/camera testing could not be completed: the installed Chromium launcher had no browser binary. No live hosting or personal-device tests were performed.
+
+## Before Christmas Day
+1. Open the deployed Pages site on the phone that will run the game.
+2. Confirm the live URL on the QR cards screen. Generate and print one test sheet.
+3. Start a small 2-player, 1-card-each game. Hide the two cards, then test the camera and number fallback. Camera links must open in the same browser as the saved game.
+4. Refresh the page during the hunt and verify it returns to the same checkpoint.
+5. Finish the game, then start the real four-player hunt.
