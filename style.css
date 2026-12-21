@@ -20,3 +20,10 @@
 /* Home-screen installation */
 #installGame[hidden]{display:none!important}
 .install-preview{display:block;border-radius:16px;margin:8px auto 16px}
+
+
+.team-strip.green,.cardno.green{background:#296445;color:#fff}
+.team-strip.purple,.cardno.purple{background:#69478c;color:#fff}
+.result-entry{border:1px solid var(--line);border-radius:12px;padding:12px;margin:16px 0;min-width:0}
+.result-entry legend{font-weight:750;padding:0 6px}
+#drawCode{font-size:1.4rem;font-weight:800;letter-spacing:.08em;min-width:0}
