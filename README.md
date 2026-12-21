@@ -30,3 +30,6 @@ QR generator is bundled from Kazuhiko Arase's MIT-licensed QRCode for JavaScript
 - Both press Start together, walk safely, and follow the clues. Each route has 2 easy, 2 medium, and 2 hard questions, including 2 Christmas questions. The question and hiding-place difficulty is not identical but the scoring mix is equivalent.
 - Cards found +10, correct answers easy +10 / medium +20 / hard +30, location or question hint −5, reveal answer −10 (and no points for that question). Wrong answer attempts cost nothing. Maximum score 180. Highest score wins; elapsed time breaks ties. Enter the other team’s result manually on either phone to compare.
 - Scores and progress stay on each device. There is no live leaderboard, shared storage, anti-cheat system or automatic synchronisation. Cooperative mode still works on one shared phone.
+
+## Version 1.3 – extra rooms
+New room options: Utility room, Boiler room (outside the door only), Snug and En-suite bathroom. Hall replaces Hallway and Main bathroom replaces Bathroom. The original bedrooms, study and other rooms remain; names are deduplicated case-insensitively. Existing saved room lists receive the additions when starting a new game; active hunts are not altered. The updated room list applies to both cooperative and team competition.
