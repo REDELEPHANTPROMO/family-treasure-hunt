@@ -21,3 +21,12 @@ Avoid unsafe hiding spots: no climbing, hot appliances, electrical equipment, pr
 Serve the extracted folder with `python3 -m http.server 8000` and open http://localhost:8000. QR in-game camera needs a secure context (HTTPS or localhost); permanent QR printing requires https.
 
 QR generator is bundled from Kazuhiko Arase's MIT-licensed QRCode for JavaScript (Node adaptation from qrcode-terminal). See THIRD-PARTY-NOTICES.txt.
+
+
+## Version 1.2 – team competition (two independent phones)
+- Print the same twelve reusable cards. Cards 01–06 are Team 1/red; cards 07–12 are Team 2/blue. Existing QR codes work unchanged.
+- Start team competition on both phones. Select different team numbers and optional team names. Agree on allowed rooms.
+- Swap phones. Team 2 hides 01–06 and enters locations privately on Team 1’s phone; Team 1 hides 07–12 on Team 2’s phone. Swap phones back when finished. Do not reveal or move the opposing team’s cards.
+- Both press Start together, walk safely, and follow the clues. Each route has 2 easy, 2 medium, and 2 hard questions, including 2 Christmas questions. The question and hiding-place difficulty is not identical but the scoring mix is equivalent.
+- Cards found +10, correct answers easy +10 / medium +20 / hard +30, location or question hint −5, reveal answer −10 (and no points for that question). Wrong answer attempts cost nothing. Maximum score 180. Highest score wins; elapsed time breaks ties. Enter the other team’s result manually on either phone to compare.
+- Scores and progress stay on each device. There is no live leaderboard, shared storage, anti-cheat system or automatic synchronisation. Cooperative mode still works on one shared phone.
