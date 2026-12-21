@@ -1,5 +1,5 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
-const scripts=['puzzles.js','quiz-bank.js','quiz.js'].map(p=>fs.readFileSync(p,'utf8'));
+const scripts=['celebrate.js','puzzles.js','quiz-bank.js','quiz.js'].map(p=>fs.readFileSync(p,'utf8'));
 function phone(storage=new Map(),href='https://example.test/family-treasure-hunt/quiz.html'){
  const nodes=new Map(),mk=id=>({id,value:'',hidden:false,textContent:'',listeners:{},addEventListener(k,f){this.listeners[k]=f},click(){this.listeners.click?.({preventDefault(){}})}});
  const root=mk('quizApp');Object.defineProperty(root,'innerHTML',{get(){return this.html},set(h){this.html=h;nodes.clear();nodes.set('quizApp',root);for(const m of h.matchAll(/id="([^"]+)"/g))nodes.set(m[1],mk(m[1]));for(const m of h.matchAll(/<input id="([^"]+)"[^>]*value="([^"]*)"/g))nodes.get(m[1]).value=m[2];for(const m of h.matchAll(/<select id="([^"]+)"[^>]*>(.*?)<\/select>/gs)){const opts=[...m[2].matchAll(/<option value="([^"]*)"([^>]*)>/g)];nodes.get(m[1]).value=(opts.find(x=>x[2].includes('selected'))||opts[0])?.[1]||''}}});
