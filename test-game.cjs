@@ -1,10 +1,10 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const source=fs.readFileSync('app.js','utf8'),questions=fs.readFileSync('puzzles.js','utf8');
-function phone(storage=new Map()){
+function phone(storage=new Map(),search=''){
  const nodes=new Map(),mk=id=>({id,value:'',innerHTML:'',dataset:{},listeners:{},addEventListener(k,f){this.listeners[k]=f},click(){this.listeners.click?.({preventDefault(){}})}});
  const app=mk('app');Object.defineProperty(app,'innerHTML',{get(){return this.html},set(html){this.html=html;for(const k of [...nodes.keys()])if(!['app','printLink','home','closeHelp'].includes(k))nodes.delete(k);for(const m of html.matchAll(/id="([^"]+)"/g))nodes.set(m[1],mk(m[1]))}});
  nodes.set('app',app);for(const k of ['printLink','home','closeHelp'])nodes.set(k,mk(k));
- const c=vm.createContext({FamilyLive:{active:()=>false,codeFrom:()=>null,forget(){},update(){},paint(){},mount(a){this.adapter=a},create(){return Promise.resolve(false)}},console,TextEncoder,TextDecoder,URL,URLSearchParams,btoa,atob,setInterval(){},document:{getElementById:id=>nodes.get(id)||null},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},location:{search:'',hash:'',pathname:'/'},history:{replaceState(){}},confirm:()=>true,alert(){},navigator:{},scrollTo(){},addEventListener(){}});
+ const c=vm.createContext({FamilyLive:{active:()=>false,codeFrom:()=>null,forget(){},update(){},paint(){},mount(a){this.adapter=a},create(){return Promise.resolve(false)}},console,TextEncoder,TextDecoder,URL,URLSearchParams,btoa,atob,setInterval(){},document:{getElementById:id=>nodes.get(id)||null},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},location:{search,hash:'',pathname:'/'},history:{replaceState(){}},confirm:()=>true,alert(){},navigator:{},scrollTo(){},addEventListener(){}});
  c.window=c;vm.runInContext(questions,c);vm.runInContext(source,c);
  return {run:s=>vm.runInContext(s,c),node:id=>nodes.get(id),app,storage};
 }
@@ -51,3 +51,7 @@ console.log('Saved hunt scoreboard clear passed.');
 const liveDraft=phone();const liveToken=liveDraft.run("encodeInvitation({d:'30610002',n:['Team 1','Team 2','Team 3'],m:20,r:['Lounge'],s:'draft-test',q:1,p:{}})");
 const built=liveDraft.run("FamilyLive.adapter.build({invite:"+JSON.stringify(liveToken)+",names:['Mark','Reindeer']})");
 const decoded=liveDraft.run("decodeInvitation("+JSON.stringify(built)+")");assert.equal(decoded.count,2);assert.deepEqual(Array.from(decoded.names),['Mark','Reindeer']);assert.equal(decoded.per,6);console.log('Live hunt roster settings and actual team count passed.');
+
+const unfinished=phone();unfinished.run("state.stage='ready'; state.records=[{card:7}]; save()");const savedBefore=unfinished.storage.get('family-hunt-v1');
+const menuPhone=phone(unfinished.storage,'?menu=1');assert(menuPhone.node('new'));assert(menuPhone.node('resumeHunt'));assert.equal(menuPhone.storage.get('family-hunt-v1'),savedBefore);menuPhone.node('resumeHunt').click();assert.equal(menuPhone.run('state.stage'),'ready');assert.equal(menuPhone.run('state.records[0].card'),7);
+assert.match(fs.readFileSync('index.html','utf8'),/href="\.\/\?menu=1" id="home"/);console.log('Home link restores main menu and keeps unfinished hunt resumable.');
