@@ -1,0 +1,9 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const saved=new Map(),events={},header={textContent:''},icon={textContent:''};let notes=0;
+class FakeAudio{constructor(){this.state='running';this.currentTime=0;this.destination={}}createGain(){return {gain:{value:0,setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},disconnect(){}}}createOscillator(){return {frequency:{},connect(){},start(){notes++},stop(){}}}}
+const context=vm.createContext({window:{AudioContext:FakeAudio},document:{title:'',addEventListener:(event,fn)=>(events[event]??=[]).push(fn),getElementById:id=>id==='gameTitle'?header:icon},localStorage:{getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)},setTimeout:f=>f()});vm.runInContext(fs.readFileSync('celebrate.js','utf8'),context);
+const C=context.window.FamilyCelebrate;
+C.title('Quiz Bingo','🎯');assert.equal(header.textContent,'QUIZ BINGO');assert.equal(icon.textContent,'🎯');assert.equal(context.document.title,'Quiz Bingo · Sharpe Family Games');
+const v={started:true,round:2,host:true,names:['One','Two'],scores:{'1:1':{done:true,points:80,seconds:1},'1:2':{done:true,points:0,seconds:4},'2:1':{done:true,points:4,seconds:3},'2:2':{done:false,points:4,seconds:2}}};assert.equal(C.liveResult(v),null);v.scores['2:2'].done=true;assert.equal(C.liveResult(v).names,'Two');v.scores['2:2'].seconds=3;assert.equal(C.liveResult(v).names,'One & Two');
+events.pointerup[0]();assert(C.once('game:1'));assert(notes>0);const count=notes;assert(!C.once('game:1'));assert.equal(notes,count);assert(C.once('game:2'));assert(notes>count);assert(C.markup({names:'<Test>',points:5},'game:3',true).includes('&lt;Test&gt;'));assert(saved.has('family-celebrated-v1'));
+console.log('Winner ranking, ties, no premature winner, dynamic title, safe names, original fanfare scheduling and once-per-round playback passed.');
