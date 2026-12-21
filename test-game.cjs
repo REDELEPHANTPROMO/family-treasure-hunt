@@ -1,0 +1,34 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const source=fs.readFileSync('app.js','utf8'),questions=fs.readFileSync('puzzles.js','utf8');
+function phone(storage=new Map()){
+ const nodes=new Map(),mk=id=>({id,value:'',innerHTML:'',dataset:{},listeners:{},addEventListener(k,f){this.listeners[k]=f},click(){this.listeners.click?.({preventDefault(){}})}});
+ const app=mk('app');Object.defineProperty(app,'innerHTML',{get(){return this.html},set(html){this.html=html;for(const k of [...nodes.keys()])if(!['app','printLink','home','closeHelp'].includes(k))nodes.delete(k);for(const m of html.matchAll(/id="([^"]+)"/g))nodes.set(m[1],mk(m[1]))}});
+ nodes.set('app',app);for(const k of ['printLink','home','closeHelp'])nodes.set(k,mk(k));
+ const c=vm.createContext({console,TextEncoder,TextDecoder,URL,URLSearchParams,btoa,atob,setInterval(){},document:{getElementById:id=>nodes.get(id)||null},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},location:{search:'',hash:'',pathname:'/'},history:{replaceState(){}},confirm:()=>true,alert(){},navigator:{},scrollTo(){},addEventListener(){}});
+ c.window=c;vm.runInContext(questions,c);vm.runInContext(source,c);
+ return {run:s=>vm.runInContext(s,c),node:id=>nodes.get(id),app,storage};
+}
+let a=phone(),b=phone();
+const token=a.run("encodeInvitation({d:'20610002',n:['Reindeer','Snowmen'],m:20,r:['Lounge'],s:'test-series',q:1,p:{}})");
+let seen=new Set();
+for(let t=0;t<2;t++){
+ let p=[a,b][t];p.run(`startComp(decodeInvitation(${JSON.stringify(token)}),${t+1},${t===0},${JSON.stringify(token)});state.records=Array.from({length:6},(_,i)=>({room:'Lounge',place:'Behind a cushion',clue:'Look behind me. (Room: Lounge)',person:0,card:${t}*6+i+1}));state.cards=state.records.map(r=>r.card);transition('ready');begin()`);
+ for(const i of p.run('state.route.map(x=>x.puzzle)')){assert(!seen.has(i));seen.add(i)}
+ assert(!p.app.innerHTML.includes('(Room: Lounge)'));assert(!p.app.innerHTML.includes('Exact location: Lounge'));
+ p.node('objectHint').click();assert(p.app.innerHTML.includes('Hint 1: Look behind a cushion'));assert(!p.app.innerHTML.includes('Exact location: Lounge'));
+ p.node('locHint').click();assert(p.app.innerHTML.includes('Exact location: Lounge'));assert.equal(p.run('compScore().points'),-2);
+ for(let i=0;i<6;i++){
+  assert(p.run('cardCheck(String(state.records[state.route[state.index].record].card),true)'));
+  let item=p.run('state.route[state.index]'),answer=p.run('PUZZLES[state.route[state.index].puzzle][2].split("|")[0]');
+  if(item.choices){p.node('choice'+item.choices.findIndex(v=>v!==answer)).click();assert.match(p.node('feedback').textContent,/Not quite/);p=phone(p.storage);assert.deepEqual([...p.run('state.route[state.index].choices')],[...item.choices]);p.node('choice'+item.choices.indexOf(answer)).click()}
+  else{p.node('answer').value=answer;p.node('answerBtn').click()}
+ }
+ p.node('finalCode').value=p.run('state.secret');p.node('unlock').click();assert.equal(p.run('state.stage'),'win');assert.equal(p.run('compScore().points'),20);assert.equal(p.run('getHistory().length'),1);
+ if(t===0){p.node('otherScore2').value='18';p.node('otherMin2').value='5';p.node('otherSec2').value='0';p.node('otherName2').value='Snowmen';p.node('compare').click();assert.equal(p.run('roundResults().length'),2);p.node('carry').click();assert.equal(p.run('teamPrefs().nextRound'),2);
+ p.node('drawCode').value='20610012';p.node('teamCount').value='2';p.node('teamName0').value='Reindeer';p.node('teamName1').value='Snowmen';p.node('compMinutes').value='20';p.node('compRooms').value='Lounge';p.node('teamSide').value='1';p.run('createInvitation()');
+ const next=p.run('decodeInvitation(state.invite)');assert.equal(next.roundNo,2);assert(Object.keys(next.offsets).length>0);
+ const nextRoutes=p.run('HuntQuestions.plan({count:2,per:6,difficulty:"mixed",key:"test-series",offsets:decodeInvitation(state.invite).offsets,round:2}).routes');const prior=p.run('HuntQuestions.plan({count:2,per:6,difficulty:"mixed",key:"test-series",round:1}).routes');const used=new Set(prior.flat().map(x=>x.puzzle));assert(nextRoutes.flat().every(x=>!used.has(x.puzzle)));
+ }
+}
+const p=phone();p.run("state=defaults();state.settings.names=['A','B'];state.settings.per=1;state.records=[{room:'Lounge',place:'Under table',clue:'Look',person:0,card:1},{room:'Lounge',place:'Behind cushion',clue:'Look',person:1,card:2}];state.cards=[1,2];begin();state.route[0].puzzle=PUZZLES.findIndex(p=>p[2]==='reindeer|a reindeer');state.route[0].choices=null;state.stage='puzzle';save();render()");p.node('answer').value='Raindeer!';p.node('answerBtn').click();assert.equal(p.run('state.index'),1);assert.equal(p.run('compScore().points'),4);
+console.log('Simulated DOM: two isolated team sessions, same link, unique questions, progressive hints and deductions, choice penalties, reload, final lock, results/carry, cooperative typo pass.');

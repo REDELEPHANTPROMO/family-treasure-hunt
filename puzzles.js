@@ -173,3 +173,97 @@ window.PUZZLES=[
   add('hard','A shop sells '+a+' boxes of ornaments at £'+(b*4)+' per box. Everything is reduced by 25%. What is the total price in pounds?',String(a*b*3),'Pay three quarters of the original total.','Christmas','Christmas discount');
  }
 })();
+
+
+// v1.9: Stable question indices; only new rounds receive the new format.
+window.HuntQuestions=(()=>{
+ const bank=window.PUZZLES;
+ const manual={
+  'rudolph':['Dasher','Comet','Blitzen'], 'mistletoe':['Holly','Ivy','Fir'], 'boxing day':['Christmas Eve','New Year’s Day','Twelfth Night'],
+  'turkey':['Duck','Goose','Chicken'], 'reindeer':['Horses','Elk','Donkeys'], 'olaf':['Sven','Kristoff','Hans'],
+  'charles dickens':['Jane Austen','Thomas Hardy','Robert Louis Stevenson'], 'ebenezer':['Jacob','Oliver','Arthur'],
+  'kevin':['Harry','Buzz','Peter'], 'germany':['France','Italy','Norway'], 'tchaikovsky':['Mozart','Bach','Beethoven'],
+  'spanish':['Italian','Portuguese','French'], 'fir':['Oak','Birch','Beech'],
+  'paris':['Madrid','Rome','Berlin'], 'mars':['Venus','Jupiter','Mercury'], 'pacific':['Atlantic','Indian','Arctic'],
+  'jupiter':['Saturn','Neptune','Earth'], 'ottawa':['Toronto','Vancouver','Montreal'], 'severn':['Thames','Trent','Clyde'],
+  'photosynthesis':['Respiration','Fermentation','Germination'], 'reykjavik':['Oslo','Helsinki','Stockholm'],
+  'iron':['Lead','Tin','Copper'], 'mantle':['Inner core','Outer core','Atmosphere']
+ };
+ function hashIndex(i){return ((Math.imul(i+1,2654435761)>>>0)>>>16)}
+ function choices(p,i){
+  const first=p[2].split('|')[0];
+  if(manual[first]&&['Christmas trivia','General trivia'].includes(p[5]))return [first,...manual[first]];
+  if(hashIndex(i)%2===0&&/^\d+$/.test(first)&&+first>=2){
+   const n=+first,step=Math.max(1,Math.round(n/10));
+   const wrong=[n+step,n+2*step,Math.max(0,n-step)];
+   return [first,...wrong.map(String)];
+  }
+  return null;
+ }
+ const options=bank.map(choices);
+ const levels=['easy','medium','hard'];
+ const hash=s=>{let x=2166136261;for(const c of String(s))x=Math.imul(x^c.charCodeAt(0),16777619);return x>>>0};
+ function shuffle(a,key){a=[...a];let x=hash(key);for(let i=a.length-1;i>0;i--){x=(Math.imul(x,1664525)+1013904223)>>>0;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+ const buckets={};
+ bank.forEach((p,i)=>{const k=[p[0],p[4]==='Christmas'?'festive':'general',options[i]?'choice':'written'].join(':');(buckets[k]??=[]).push(i)});
+ function plan({count,per,difficulty,festive=true,key,offsets={},round=1}){
+  const routes=Array.from({length:count},()=>[]),next={...offsets};
+  // Same difficulty and format slots for every team; the choice slot rotates across levels.
+  // One-question games alternate formats by round; larger games always include written questions.
+  for(let pos=0;pos<per;pos++){
+   const level=difficulty==='mixed'?levels[(pos+round-1)%3]:difficulty;
+   const format=(per===1?round%3===0:pos%3===1)?'choice':'written';
+   const theme=festive&&(pos+Math.floor(pos/3))%3===0?'festive':'general';
+   let k=[level,theme,format].join(':');
+   if((buckets[k]?.length||0)<count)k=[level,theme==='festive'?'general':'festive',format].join(':');
+   const groups={};for(const i of buckets[k]||[]){const family=bank[i][5]||'Classic riddles';(groups[family]??=[]).push(i)}
+   const lists=shuffle(Object.keys(groups),key+'|'+k).map(f=>shuffle(groups[f],key+'|'+k+'|'+f));
+   const deck=[];while(lists.some(a=>a.length))for(const a of lists)if(a.length)deck.push(a.shift());
+   if(deck.length<count)throw Error('Not enough questions in '+k);
+   const start=next[k]||0;
+   for(let team=0;team<count;team++){
+    const i=deck[(start+team)%deck.length];
+    routes[team].push({puzzle:i,choices:format==='choice'?shuffle(options[i],key+'|'+round+'|'+i):null});
+   }
+   next[k]=start+count;
+  }
+  return {routes:routes.map((r,t)=>shuffle(r,key+'|'+round+'|team'+t)),next};
+ }
+ function validOffsets(x){return x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).every(k=>Object.hasOwn(buckets,k)&&Number.isSafeInteger(x[k])&&x[k]>=0&&x[k]<=1e12)}
+ const aliases={'rudolph':['rudolf'],'reindeer':['rein deer'],'father christmas':['santa claus','santa','father xmas'],'christmas pudding':['xmas pudding','plum pudding'],'snowman':['snow man'],'bauble':['ornament'],'sleigh':['sled'],'satsuma':['mandarin','clementine']};
+ const text=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'').replace(/[.,!?;"]/g,' ').replace(/[-–—]/g,' ').replace(/\s+/g,' ').trim().replace(/^(the|a|an) /,'').replace(/\bxmas\b/g,'christmas');
+ function number(s){
+  const raw=String(s).toLowerCase().trim();
+  const match=raw.match(/^(?:£\s*)?([+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?)(?:\s*(?:pounds?|minutes?|degrees?))?$/);
+  if(match)return Number(match[1].replace(/,/g,''));
+  return null;
+ }
+ function distance(a,b){
+  const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=0;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!==b[j-1]));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}
+  return d[a.length][b.length];
+ }
+ function matches(raw,p){
+  if(!String(raw).trim())return false;
+  const answers=p[2].split('|'),expanded=answers.flatMap(a=>[a,...(aliases[text(a)]||[])]);
+  const numeric=number(raw);
+  if(numeric!==null)return expanded.some(a=>number(a)!==null&&number(a)===numeric);
+  // Digits, ratios, dates and money must match literally (apart from spacing).
+  if(/\d/.test(raw))return expanded.some(a=>/\d/.test(a)&&String(a).toLowerCase().replace(/\s/g,'')===String(raw).toLowerCase().replace(/\s/g,''));
+  const input=text(raw);
+  if(!input)return false;
+  const words=expanded.filter(a=>!/[\d]/.test(a)).map(text);
+  if(words.includes(input))return true;
+  // Number words, codes and short answers remain exact; no typo guessing on numbers.
+  if(answers.some(a=>/\d/.test(a))||/^(decode|unscramble|rearrange|complete this festive anagram|find the next letter)/i.test(p[1]))return false;
+  if(!/^[a-z ]+$/.test(input))return false;
+  return words.some(a=>{
+   if(!/^[a-z ]+$/.test(a))return false;
+   const aa=a.replace(/ /g,''),bb=input.replace(/ /g,'');
+   if(aa===bb)return true;
+   if(aa.length<5||bb.length<5||a.split(' ').length!==input.split(' ').length)return false;
+   return distance(aa,bb)<= (aa.length>=9?2:1);
+  });
+ }
+ return {plan,validOffsets,matches,buckets,options};
+})();

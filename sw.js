@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='sharpe-hunt-v1.8';
-const FILES=['./','./index.html','./style.css?v=7','./app.js?v=9','./puzzles.js?v=2','./qr.js','./install.js?v=1','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE='sharpe-hunt-v1.9';
+const FILES=['./','./index.html','./style.css?v=7','./app.js?v=10','./puzzles.js?v=3','./qr.js','./install.js?v=1','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('sharpe-hunt-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
@@ -17,5 +17,6 @@ self.addEventListener('fetch',event=>{
    return new Response('This resource is not available offline.',{status:503});
  }));
 });
+
 
 
