@@ -1,6 +1,6 @@
 'use strict';
 window.FamilyLive=(()=>{
- const kind=location.pathname.endsWith('quiz.html')?'quiz':'hunt';
+ const kind=location.pathname.endsWith('speed.html')?'speed':location.pathname.endsWith('quiz.html')?'quiz':'hunt';
  const key='family-live-v1-'+kind, profileKey='family-profile-v1', endpoint='https://sadaljxewvsiryxqhkdf.supabase.co/functions/v1/family-session';
  const random=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>v.toString(16).padStart(2,'0')).join('');
  let pending=[],archiving=false;try{pending=JSON.parse(localStorage.getItem('family-profile-pending')||'[]')}catch{}
@@ -29,6 +29,7 @@ window.FamilyLive=(()=>{
   const marker=v.generation+':'+v.round+':'+v.side;
   if(!v.open&&v.side&&newest!==marker){newest=marker;lastSend='';adapter.enter(v,prev);paint()}
   if(!v.open&&v.side&&v.started)adapter.start(v);
+  adapter.onRemote?.(v);
  }
  function run(action,extra={}){const cur=session;const task=queue.catch(()=>{}).then(async()=>{if(cur!==session)return;busy=true;try{const v=await rpc(action,extra);apply(v);return v}catch(e){status=e.message;paint();throw e}finally{busy=false}});queue=task;return task}
  function safe(action,extra){return run(action,extra).catch(()=>null)}
@@ -54,7 +55,7 @@ window.FamilyLive=(()=>{
   d.append(btn('Close',()=>closeProfile(null)));if(!d.open)d.showModal();
  }
  function recoverProfile(){const d=profileDialog();d.replaceChildren(el('h2','Recover your profile'),el('p','Enter your private recovery code from your previous phone.'));const input=el('input');input.type='password';input.autocomplete='off';addLabel(d,'Recovery code',input);const msg=el('p');d.append(msg);const b=btn('Recover profile',async()=>{const token=input.value.trim().toLowerCase();if(!/^[a-f0-9]{64}$/.test(token)){msg.textContent='Enter the full recovery code.';return}b.disabled=true;try{const v=await profileRpc('profile_read',token);profile={token,name:v.name,avatar:v.avatar};saveProfile();closeProfile(profile)}catch(e){msg.textContent=e.message}finally{b.disabled=false}});d.append(b,btn('Back',showProfile));if(!d.open)d.showModal()}
- async function showHistory(){const d=profileDialog();d.replaceChildren(el('h2','My game history'),el('p','Loading your saved results…'));try{const v=await profileRpc('profile_read',profile.token);d.replaceChildren(el('h2',v.name+' · My game history'));const cards=el('div');cards.className='profile-stats';for(const [label,val] of [['Rounds played',v.stats.played],['Wins',v.stats.wins],['Total points',v.stats.points],['Best score',v.stats.best??'—']]){const card=el('div');card.append(el('strong',val),el('small',label));cards.append(card)}d.append(cards);const list=el('table'),head=el('tr');['Game','Date','Round','Points','Place'].forEach(n=>head.append(el('th',n)));list.append(head);for(const r of v.history){const tr=el('tr');[r.kind==='quiz'?'Pub quiz':'QR hunt',new Date(r.played_at).toLocaleDateString('en-GB'),r.round_no,r.points,r.place??'—'].forEach(n=>tr.append(el('td',n)));list.append(tr)}const wrap=el('div');wrap.className='score-scroll';wrap.append(list);d.append(v.history.length?wrap:el('p','No finished rounds yet. Play an online game to start your history.'));}catch(e){d.append(el('p',e.message))}d.append(btn('Back to profile',showProfile),btn('Close',()=>closeProfile(null)))}
+ async function showHistory(){const d=profileDialog();d.replaceChildren(el('h2','My game history'),el('p','Loading your saved results…'));try{const v=await profileRpc('profile_read',profile.token);d.replaceChildren(el('h2',v.name+' · My game history'));const cards=el('div');cards.className='profile-stats';for(const [label,val] of [['Rounds played',v.stats.played],['Wins',v.stats.wins],['Total points',v.stats.points],['Best score',v.stats.best??'—']]){const card=el('div');card.append(el('strong',val),el('small',label));cards.append(card)}d.append(cards);const list=el('table'),head=el('tr');['Game','Date','Round','Points','Place'].forEach(n=>head.append(el('th',n)));list.append(head);for(const r of v.history){const tr=el('tr');[r.kind==='speed'?'Fastest Finger First':r.kind==='quiz'?'Pub quiz':'QR hunt',new Date(r.played_at).toLocaleDateString('en-GB'),r.round_no,r.points,r.place??'—'].forEach(n=>tr.append(el('td',n)));list.append(tr)}const wrap=el('div');wrap.className='score-scroll';wrap.append(list);d.append(v.history.length?wrap:el('p','No finished rounds yet. Play an online game to start your history.'));}catch(e){d.append(el('p',e.message))}d.append(btn('Back to profile',showProfile),btn('Close',()=>closeProfile(null)))}
  async function create(invite,names,side){
   const p=await ensureProfile();if(!p)return false;
   forget();session={code:random(6).toUpperCase(),token:p.token};save();
@@ -68,7 +69,7 @@ window.FamilyLive=(()=>{
  async function showLeaderboard(){const d=profileDialog();d.replaceChildren(el('h2','Family leaderboard'),el('p','Loading lifetime results…'));if(!d.open)d.showModal();try{const data=await rpc('leaderboard');d.replaceChildren(el('h2','Family leaderboard'),el('p','Lifetime scores for the profiles in this room.'));const table=el('table'),head=el('tr');['Name','Played','Wins','Points'].forEach(x=>head.append(el('th',x)));table.append(head);for(const row of data.leaderboard){const tr=el('tr'),who=el('td');who.append(avatarNode(row.avatar),el('span',row.name));tr.append(who,el('td',row.played),el('td',row.wins),el('td',row.points));table.append(tr)}const wrap=el('div');wrap.className='score-scroll';wrap.append(table);d.append(wrap)}catch(e){d.append(el('p',e.message))}d.append(btn('Close',()=>closeProfile(null)))}
  function lockLobby(v){try{const invite=adapter.build(v);safe('lobby_lock',{names:v.names,invite})}catch(e){status=e.message;paint()}}
  function paint(){
-  if(!panel)return;panel.replaceChildren();if(suspended||!session){panel.hidden=true;document.querySelector('main').hidden=false;return}panel.hidden=false;document.querySelector('main').hidden=!!remote&&(remote.open||!remote.side);
+  if(!panel)return;panel.replaceChildren();if(suspended||!session){panel.hidden=true;document.querySelector('main').hidden=false;return}panel.hidden=false;document.querySelector('main').hidden=!!remote&&(remote.open||(!remote.side&&!(kind==='speed'&&remote.host)));
   const top=el('div');top.className='row';top.append(el('strong','Online game · '+session.code),btn('Share link',share),btn('Copy code',async()=>{try{await navigator.clipboard.writeText(session.code);status='Code copied';paint()}catch{prompt('Game code',session.code)}}));panel.append(top);
   if(status)panel.append(el('p',status));if(!remote){panel.append(el('p','Connecting…'),btn('Retry',()=>safe('read')),btn('Leave online game',forget));return}
   const v=remote;
@@ -99,9 +100,9 @@ window.FamilyLive=(()=>{
  }
  function change(action){try{const invite=adapter.next(remote,action==='reset');safe(action,{invite,round:remote.round,generation:remote.generation})}catch(e){status=e.message;paint()}}
  function update(){if(suspended||!remote||remote.open||!session||!remote.side||!remote.started)return;const data=adapter.score();if(!data)return;const p={...data,round:remote.round,generation:remote.generation},sig=JSON.stringify({...p,seconds:p.done?p.seconds:0});if(sig===lastSend)return;lastSend=sig;safe('score',p).then(v=>{if(!v&&lastSend===sig)lastSend=''})}
- function mount(a,menuOnly=false){adapter=a;suspended=menuOnly;const main=document.querySelector('main');profileBar=el('section');profileBar.className='profile-bar';main.before(profileBar);paintProfile();panel=el('section');panel.className='panel live-online';panel.id='liveOnline';main.before(panel);panel.hidden=true;
+ function mount(a,menuOnly=false){adapter=a;suspended=menuOnly;const main=document.querySelector('main');profileBar=el('section');profileBar.className='profile-bar';main.before(profileBar);paintProfile();panel=el('section');panel.className='panel live-online';panel.id='liveOnline';if(kind==='speed')main.after(panel);else main.before(panel);panel.hidden=true;
   const incoming=new URL(location.href).searchParams.get('live');if(incoming){const u=new URL(location.href);u.searchParams.delete('live');history.replaceState(null,'',u);join(incoming)}else if(session&&!suspended)safe('read');
-  setInterval(()=>{if(document.hidden)return;flushArchive();if(suspended||!session||busy)return;safe('read').then(update)},3000);paint();
+  setInterval(()=>{if(document.hidden)return;flushArchive();if(suspended||!session||busy)return;safe('read').then(update)},kind==='speed'?1000:3000);paint();
  }
- return {profileEnabled:true,profileName:()=>profile?.name||'',resume(){suspended=false;paint();if(session)safe('read')},archive,mount,create,join,codeFrom,share,update,forget,paint,active:()=>!!session&&!suspended,remote:()=>remote,ready:()=>safe('ready'),link:()=>session?link():''};
+ return {profileEnabled:true,profileName:()=>profile?.name||'',resume(){suspended=false;paint();if(session)safe('read')},action:safe,archive,mount,create,join,codeFrom,share,update,forget,paint,active:()=>!!session&&!suspended,remote:()=>remote,ready:()=>safe('ready'),link:()=>session?link():''};
 })();
