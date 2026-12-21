@@ -61,3 +61,9 @@ Both game modes now accept any whole number of minutes from 0 to 1440. Use 0 to 
 - Competitive games offer Mixed (default), Easy and Hard. New eight-digit codes encode this choice as well as the existing game settings. Existing seven-digit codes remain valid and use Mixed.
 - Save generated or entered codes, select them from Saved codes, and copy or share them on any team phone. Continuing to private setup also saves the code. The current code stays visible during play and survives reloads; generating a new code does not remove saved codes.
 - Codes are stored locally on each phone and share settings, not results or hiding locations. Continue using the same link and enter other teams' scores manually.
+
+## Version 1.8 – invitations, live scores and rounds
+- Create a game or join an existing game. The organiser edits all team names and settings, then shares one invitation link via the phone's share sheet. A full copyable invitation code is also available. Links contain the settings, names, timer, round and competition ID; no database or account is required.
+- Join by opening the shared link, pasting the link or full invitation code, or selecting a saved invitation. Each phone chooses a different team. Availability is not checked online. Older 7-/8-digit codes still work but require names, timer and rooms to be agreed manually.
+- The live score, completed cards and timer remain at the top during play. Enter other teams' scores and completion times at the end. The competition scoreboard shows scores and winners by round and running totals. The organiser creates and shares a fresh invitation for each next round; other teams join it. New competitions keep previous history; resetting the current competition deletes its local results after confirmation.
+- All progress and scores remain local to each phone. Printed cards, QR format and the scoring rules are unchanged.
