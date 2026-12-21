@@ -112,16 +112,16 @@ window.QuizEngine=QuizEngine;
  const blank=()=>({stage:'home'});let s=get(KEY,blank()),draft=null;
  if(!s||typeof s.stage!=='string')s=blank();
  const memoryKey=()=>KEY+'-seen-'+(FamilyLive.questionIdentity?.()||'guest');
- let syncChain=Promise.resolve();
  function normalizeMemory(m){m=m||{};m.seen=[...new Set((m.seen||[]).map(E.fact))];m.pending=m.pending||[];m.dates=m.dates||{};for(const id of m.seen)m.dates[id]=Math.max(m.dates[id]||0,1);m.cycles=m.cycles||{};m.recent=(m.recent||[]).map(E.fact);return m}
  function memory(){return normalizeMemory(get(memoryKey(),{}))}
- function syncMemory(pull=true){const key=memoryKey();if(!FamilyLive.questionIdentity?.()||!FamilyLive.questionHistory)return Promise.resolve();syncChain=syncChain.catch(()=>{}).then(async()=>{let m=normalizeMemory(get(key,{}));try{while(m.pending.length){if(key!==memoryKey())return;const event=m.pending[0];await FamilyLive.questionMark(event);m=normalizeMemory(get(key,{}));m.pending.shift();put(key,m)}if(!pull||key!==memoryKey())return;const remote=await FamilyLive.questionHistory();if(key===memoryKey()&&remote){m=normalizeMemory(get(key,{}));if(!m.pending.length){const data=Array.isArray(remote)?{seen:remote}:remote;m=normalizeMemory({...m,...data,pending:[]});put(key,m)}}}catch{}});return syncChain}
- function markQuestion(){if(s.stage!=='play'||!s.route?.[s.index])return;const item=s.route[s.index],key=memoryKey(),m=memory(),stamp=s.config.series+':'+s.config.round+':'+s.index;if(s.lastSeenStamp===stamp)return;s.lastSeenStamp=stamp;
+ // Local play is never blocked by a slow or unavailable Supabase connection.
+ async function syncMemory(pull=true){if(!navigator.onLine||!FamilyLive.questionIdentity?.())return;await Promise.race([FamilyLive.syncQuestions(pull),new Promise(resolve=>setTimeout(resolve,1200))])}
+ function markQuestion(){if(s.stage!=='play'||!s.route?.[s.index])return;const item=s.route[s.index],key=memoryKey(),m=memory(),stamp=s.config.series+':'+s.config.round+':'+s.index;if(s.lastSeenStamp===stamp)return;
   const id=E.fact(item.id),scope=E.scopeKey(c()),pool=E.freshPool(c()),seen=new Set(E.seenFor(c(),m)),now=Math.max(Date.now()*1000,...Object.values(m.dates).map(x=>Number(x)||0))+1;
   if(pool.length&&pool.every(q=>seen.has(q.id)))m.cycles[scope]=now-1;
   if(!m.seen.includes(id))m.seen.push(id);m.dates[id]=now;m.recent=[id,...m.recent.filter(x=>x!==id)].slice(0,6);
   if(FamilyLive.questionIdentity?.())m.pending.push({id,category:c().category,difficulty:c().difficulty,event:stamp});
-  put(key,m);if(FamilyLive.questionIdentity?.())syncMemory(false)
+  if(put(key,m))s.lastSeenStamp=stamp;if(FamilyLive.questionIdentity?.())FamilyLive.syncQuestions(false)
  }
  function save(){markQuestion();put(KEY,s);window.FamilyLive?.update()}
  function move(stage){s.stage=stage;save();render();window.FamilyLive?.paint();window.scrollTo(0,0)}
@@ -139,7 +139,7 @@ window.QuizEngine=QuizEngine;
  function remember(token){put(INV,[token,...invites().filter(t=>t!==token)].slice(0,50))}
  const c=()=>s.config;
  const single=m=>m==='solo'||m==='coop';
- const labelMode=m=>({solo:'Solo quiz',coop:'Cooperative',individual:'Individual competition',team:'Team competition'}[m]);
+ const labelMode=m=>({solo:'Solo quiz',coop:'Local Multiplayer (cooperative)',individual:'Individual competition',team:'Team competition'}[m]);
  const tokenLink=token=>new URL('quiz.html?quiz='+encodeURIComponent(token),location.href).href;
  function shareText(txt){if(navigator.share)return navigator.share({title:'Sharpe Family Quiz',text:txt}).catch(e=>{if(e.name!=='AbortError')copy(txt)});return copy(txt)}
  async function copy(txt){try{await navigator.clipboard.writeText(txt);const e=$('copyStatus');if(e)e.textContent='Copied.'}catch{window.prompt('Copy this:',txt)}}
@@ -152,10 +152,11 @@ window.QuizEngine=QuizEngine;
   s.draft=draft;save();return draft;
  }
  async function prepare(){
+  if(!navigator.onLine&&!single(draft.mode))return error('This mode needs an internet connection. Choose Solo or Local Multiplayer to play offline.');
   const d=readDraft(),config={...d,names:(FamilyLive.profileEnabled&&!single(d.mode)?d.names.slice(0,2):d.names).map(n=>n.trim()),series:('q-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)),round:1,offsets:{}};
   if(!E.valid(config))return error('Enter unique non-empty names, 2–30 questions and a time limit of 0–180 minutes.');
+  if(single(config.mode))await syncMemory();
   try{if(single(config.mode)){config.fresh=[E.chooseFresh(config,E.seenFor(config,memory()),memory().recent).map(q=>q.id)]}else if(FamilyLive.profileEnabled){config.fresh=E.groupPlan(config)}else E.plan(config)}catch(e){let smaller=0;for(let n=config.length-1;n>=2;n--){try{E.plan({...config,length:n});smaller=n;break}catch{}}return error(e.message+(smaller?' With your other settings, try '+smaller+' questions.':''))}
-  if(single(config.mode)&&FamilyLive.questionIdentity?.())await syncMemory();
   s={stage:'lobby',config,token:E.encode(config),host:true,side:0};if(config.mode==='solo'){start();return}remember(s.token);move('lobby');if(!single(config.mode))await FamilyLive.create(s.token,d.names,0);render()
  }
  function joinToken(raw){if(FamilyLive.codeFrom(raw)){FamilyLive.join(raw);return}FamilyLive.forget();
@@ -235,7 +236,7 @@ window.QuizEngine=QuizEngine;
   window.FamilyCelebrate?.title('Family & Pub Quiz','?');
   let out='';
   if(s.stage==='home'){
-   out='<div class="quiz-home"><section class="hero"><div class="eyebrow">ALL-YEAR PARTY GAME</div><h1>Family &amp; Pub Quiz</h1><p>Gather around the table, pick a topic and test your knowledge.</p></section>'+panel('<h2>How are you playing?</h2><div class="quiz-mode"><button id="qSolo"><strong>Solo quiz</strong><small>Play on your own, beat your personal best.</small></button><button id="qCoop"><strong>Cooperative</strong><small>Everyone plays together on one phone.</small></button><button id="qIndividual"><strong>Individual competition</strong><small>Each player uses their own phone.</small></button><button id="qTeam"><strong>Team competition</strong><small>One phone per team, up to four teams.</small></button></div><div class="stack quiz-actions">'+button('qJoin','Join a quiz','ghost full')+button('qHistory','Saved quiz scores','ghost full')+'<a class="quiz-link" href="./?menu=1">Return to Family Games</a></div>')+'</div>';
+   out='<div class="quiz-home"><section class="hero"><div class="eyebrow">ALL-YEAR PARTY GAME</div><h1>Family &amp; Pub Quiz</h1><p>Gather around the table, pick a topic and test your knowledge.</p></section>'+panel('<h2>How are you playing?</h2><div class="quiz-mode"><button id="qSolo"><strong>Solo quiz</strong><small>Play on your own · works offline.</small></button><button id="qCoop"><strong>Local Multiplayer</strong><small>Everyone plays together on one phone · works offline.</small></button><button id="qIndividual"><strong>Individual competition</strong><small>Each player uses their own phone · internet required.</small></button><button id="qTeam"><strong>Team competition</strong><small>One phone per team · internet required.</small></button></div><div class="stack quiz-actions">'+button('qJoin','Join a quiz','ghost full')+button('qHistory','Saved quiz scores','ghost full')+'<a class="quiz-link" href="./?menu=1">Return to Family Games</a></div>')+'</div>';
   }else if(s.stage==='history'){
    const list=history();out=panel('<h2>Saved quiz scores</h2><p class="muted">Results saved on this phone.</p>'+(list.length?'<div class="score-scroll"><table><thead><tr><th>Player / team</th><th>Round</th><th>Score</th><th>Time</th></tr></thead><tbody>'+list.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+r.round+'</td><td>'+r.points+'</td><td>'+timeText(r.seconds)+'</td></tr>').join('')+'</tbody></table></div>'+list.filter(r=>r.breakdown).map(r=>'<details class="quiz-scoring"><summary>'+esc(r.name)+' · Round '+r.round+' · '+r.points+' points</summary>'+breakdownTable(r.breakdown)+'</details>').join(''):'<p>No completed rounds yet.</p>')+'<div class="stack quiz-actions">'+(list.length?button('qClearHistory','Clear all saved quiz scores','danger full'):'')+button('qMenu','Back','ghost full')+'</div>');
   }else if(s.stage==='setup'){
@@ -259,7 +260,7 @@ window.QuizEngine=QuizEngine;
   root.innerHTML=out+(storageError?'<p class="error">Browser storage unavailable; progress may not survive a refresh.</p>':'');
   on('qSolo',()=>makeDraft('solo'));on('qCoop',()=>makeDraft('coop'));on('qIndividual',()=>makeDraft('individual'));on('qTeam',()=>makeDraft('team'));
   on('qJoin',()=>move('join'));on('qHistory',()=>move('history'));on('qOpen',()=>joinToken($('qInvite').value||$('qSaved').value));on('qSaved',()=>{$('qInvite').value=$('qSaved').value},'change');on('qMenu',menu);on('qNew',()=>makeDraft(c().mode));
-  on('qCount',()=>{readDraft();render()},'change');on('qPrepare',prepare);on('qShare',()=>FamilyLive.active()?FamilyLive.share():shareText(tokenLink(s.token)));on('qCopy',()=>FamilyLive.active()?FamilyLive.share():copy(tokenLink(s.token)));on('qStart',()=>start());
+  on('qCount',()=>{readDraft();render()},'change');on('qPrepare',async()=>{const b=$('qPrepare');b.disabled=true;try{await prepare()}finally{b.disabled=false}});on('qShare',()=>FamilyLive.active()?FamilyLive.share():shareText(tokenLink(s.token)));on('qCopy',()=>FamilyLive.active()?FamilyLive.share():copy(tokenLink(s.token)));on('qStart',()=>start());
   on('qSubmit',()=>submit($('qAnswer').value));on('qAnswer',e=>{if(e.key==='Enter')submit(e.target.value)},'keydown');if(s.stage==='play'){const item=s.route[s.index];(item.choices||[]).forEach((v,i)=>on('qChoice'+i,()=>submit(v)))}
   on('qHint',()=>{if(s.stage==='play'&&expired())return finish();if(questionExpired())return settle('',true,true);if(s.stage==='play'&&!s.hint){const typed=$('qAnswer')?.value;s.hint=true;save();render();if(typed&&$('qAnswer'))$('qAnswer').value=typed}});on('qSkip',()=>submit('',true));on('qNext',next);on('qQuit',()=>{if(confirm('End this round now? Unanswered questions score zero.'))finish()});
   if(FamilyLive.active()){if(s.stage==='lobby'){root.querySelectorAll('label[for=qSide]').forEach(e=>e.hidden=true)}for(const id of ['qSide','qStart','qCarry','qResetSeries','qJoin','qNew']){if($(id)&&s.stage!=='home'&&s.stage!=='join')$(id).hidden=true}}on('qCarry',nextRound);on('qResetSeries',resetSeries);on('qClearHistory',clearQuizHistory);on('qSaveScores',saveOthers);on('qResultShare',()=>shareText(c().names[s.side]+' · Round '+c().round+' · '+score()+' points · '+seconds()+' seconds'));tick();
@@ -267,8 +268,9 @@ window.QuizEngine=QuizEngine;
  function tick(){if(!['play','review'].includes(s.stage))return;if(expired())return finish();if(questionExpired())return settle('',true,true);const clock=$('qClock');if(clock)clock.textContent=timeText(c().minutes?Math.max(0,c().minutes*60-seconds()):seconds());const qClock=$('qQuestionClock');if(qClock){const left=questionLeft();qClock.textContent=left+'s';const timer=$('qQuestionTimer');if(timer)timer.className='quiz-question-timer'+(left<=5?' urgent':'')}}
  setInterval(tick,500);
  const incoming=new URL(location.href).searchParams.get('quiz');
- if(s.route&&['play','review','result'].includes(s.stage)&&!s.lastSeenStamp){const m=memory(),ids=s.route.slice(0,(s.index??0)+1).map(q=>q.id);for(const id of ids)if(E.byId.has(id)&&!m.seen.includes(E.fact(id))){m.seen.push(E.fact(id));m.dates[E.fact(id)]=Date.now()*1000;m.recent=[E.fact(id),...m.recent].slice(0,6);if(FamilyLive.questionIdentity?.())m.pending.push({id:E.fact(id),category:c().category,difficulty:c().difficulty})}put(memoryKey(),m);if(FamilyLive.questionIdentity?.())syncMemory()}
+ if(s.route&&['play','review','result'].includes(s.stage)&&!s.lastSeenStamp){const m=memory(),ids=s.route.slice(0,(s.index??0)+1).map(q=>q.id);for(const id of ids)if(E.byId.has(id)&&!m.seen.includes(E.fact(id))){m.seen.push(E.fact(id));m.dates[E.fact(id)]=Date.now()*1000;m.recent=[E.fact(id),...m.recent].slice(0,6);if(FamilyLive.questionIdentity?.())m.pending.push({id:E.fact(id),category:c().category,difficulty:c().difficulty,event:s.config.series+':'+s.config.round+':legacy:'+id})}put(memoryKey(),m);if(FamilyLive.questionIdentity?.())syncMemory()}
  markQuestion();put(KEY,s);render();FamilyLive.mount({
+ profileLocked:()=>['play','review'].includes(s.stage),
  build(v){const i=E.decode(v.invite);if(!i)throw Error('Invalid quiz settings');const config={...i,names:v.names,round:1,offsets:{}};delete config.fresh;if(!E.valid(config))throw Error('Invalid player names or group size');if(FamilyLive.groupQuestions)return FamilyLive.groupQuestions(config).then(counts=>{config.fresh=E.groupPlan(config,counts);return E.encode(config)});E.plan(config);return E.encode(config)},
  enter(v,prev){const config=E.decode(v.invite);if(!config)return;const side=v.side-1;if(s.token===v.invite&&s.side===side&&['lobby','play','review','result'].includes(s.stage)){render();return}
   if(prev&&prev.generation!==v.generation){const old=c()?.series;put(HIST,history().filter(h=>h.series!==old))}
@@ -280,6 +282,6 @@ window.QuizEngine=QuizEngine;
  leave(){s=blank();move('home')}
  });if(incoming){const url=new URL(location.href);url.searchParams.delete('quiz');historyReplace(url);joinToken(incoming)}
  function historyReplace(url){window.history.replaceState(null,'',url.pathname+url.search+url.hash)}
- if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+ 
 })();
 
