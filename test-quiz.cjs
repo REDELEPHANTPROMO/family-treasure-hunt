@@ -66,3 +66,15 @@ solo.node('qSolo').click();assert.equal(solo.node('qName0').value,'Mark');assert
 assert.equal(solo.state().stage,'play');assert.equal(solo.state().config.mode,'solo');assert.equal(solo.state().config.names.length,1);assert.equal(solo.node('qQuestionClock').textContent,'10s');
 solo.node('qSkip').click();solo.node('qNext').click();solo.node('qSkip').click();solo.node('qNext').click();assert.equal(solo.state().stage,'result');assert.equal(solo.run('FamilyLive.archived.points'),-2);assert(!solo.node('qSaveScores'));assert.equal(JSON.parse(solo.storage.get('sharpe-family-quiz-v1-history'))[0].mode,'solo');
 assert.match(fs.readFileSync('quiz.html','utf8'),/class="brand" href="\.\/\?menu=1"/);console.log('Solo quiz starts without a room, uses profile name, timer, scoring and history; home logo points to main games menu.');
+
+// v2.8 complete question-memory cycle, including a round that crosses exhaustion.
+const all=E.freshPool({category:'Mixed',difficulty:'mixed'});let memorySet=new Set,firstCycle=new Set,shown=0;
+for(let r=0;shown<all.length+30;r++){
+ const cfg={mode:'solo',variant:'same',names:['Memory'],series:'memory-'+r,round:1,length:30,category:'Mixed',difficulty:'mixed',minutes:0,offsets:{}};
+ const route=E.chooseFresh(cfg,[...memorySet]);assert.equal(new Set(route.map(q=>q.id)).size,30);
+ for(const q of route){if(q.reset){assert.equal(firstCycle.size,all.length);memorySet=new Set([...memorySet].filter(id=>!q.reset.includes(id)))}if(shown<all.length){assert(!firstCycle.has(q.id));firstCycle.add(q.id)}memorySet.add(q.id);shown++}
+}
+assert.equal(firstCycle.size,880);
+let savedPhone=phone(),usedIds=new Set;
+for(let g=0;g<4;g++){if(g)savedPhone=phone(savedPhone.storage);savedPhone.node('qSolo').click();savedPhone.node('qLength').value='5';savedPhone.node('qPrepare').click();for(let i=0;i<5;i++){const item=savedPhone.state().route[savedPhone.state().index];assert(!usedIds.has(item.id));usedIds.add(item.id);savedPhone.node('qSkip').click();savedPhone.node('qNext').click()}savedPhone.node('qMenu').click()}
+assert.equal(usedIds.size,20);console.log('880-question complete cycle without repeats, reshuffle after exhaustion, 4 fresh solo quizzes across reloads verified.');
