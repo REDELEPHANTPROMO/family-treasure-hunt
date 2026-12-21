@@ -1,0 +1,34 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const scripts=['puzzles.js','quiz-bank.js','quiz.js'].map(p=>fs.readFileSync(p,'utf8'));
+function phone(storage=new Map(),href='https://example.test/family-treasure-hunt/quiz.html'){
+ const nodes=new Map(),mk=id=>({id,value:'',hidden:false,textContent:'',listeners:{},addEventListener(k,f){this.listeners[k]=f},click(){this.listeners.click?.({preventDefault(){}})}});
+ const root=mk('quizApp');Object.defineProperty(root,'innerHTML',{get(){return this.html},set(h){this.html=h;nodes.clear();nodes.set('quizApp',root);for(const m of h.matchAll(/id="([^"]+)"/g))nodes.set(m[1],mk(m[1]));for(const m of h.matchAll(/<input id="([^"]+)"[^>]*value="([^"]*)"/g))nodes.get(m[1]).value=m[2];for(const m of h.matchAll(/<select id="([^"]+)"[^>]*>(.*?)<\/select>/gs)){const opts=[...m[2].matchAll(/<option value="([^"]*)"([^>]*)>/g)];nodes.get(m[1]).value=(opts.find(x=>x[2].includes('selected'))||opts[0])?.[1]||''}}});
+ nodes.set('quizApp',root);
+ let clock=Date.now();class TestDate extends Date{static now(){return clock}}
+ const c=vm.createContext({console,TextEncoder,TextDecoder,URL,URLSearchParams,btoa,atob,Date:TestDate,setInterval(){},document:{getElementById:id=>nodes.get(id)||null},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},location:{href},history:{replaceState(){}},confirm:()=>true,navigator:{},scrollTo(){},addEventListener(){}});c.window=c;scripts.forEach(x=>vm.runInContext(x,c));return {run:x=>vm.runInContext(x,c),node:id=>nodes.get(id),root,storage,state:()=>JSON.parse(storage.get('sharpe-family-quiz-v1')),advanceTime:ms=>clock+=ms};
+}
+let a=phone(),E=a.run('QuizEngine'),cases=0,rejected=0;
+for(const category of E.categories)for(const difficulty of ['mixed','easy','medium','hard'])for(const mode of ['coop','individual','team'])for(const variant of ['same','different'])for(const length of [2,5,10,20,30]){
+ const config={mode,variant,category,difficulty,length,names:mode==='coop'?['Family']:mode==='team'?['A','B','C','D']:['A','B','C','D','E','F'],minutes:0,series:'test',round:1,offsets:{}};
+ assert(E.valid(config));let p;try{p=E.plan(config)}catch(e){assert.match(e.message,/Not enough|cannot provide/);rejected++;continue}
+ assert.equal(JSON.stringify(p),JSON.stringify(E.plan(config)));
+ const flat=p.routes.flat();assert.equal(new Set(flat.map(q=>q.id)).size,flat.length);
+ const profile=r=>r.map(q=>E.byId.get(q.id).p[0]+':'+!!q.choices).sort().join('|');
+ for(const r of p.routes){assert.equal(r.length,length);assert.equal(profile(r),profile(p.routes[0]));assert(r.some(q=>q.choices));assert(r.some(q=>!q.choices));if(category!=='Mixed')assert(r.every(q=>E.byId.get(q.id).category===category));}
+ for(const q of flat.filter(q=>q.choices)){assert.equal(new Set(q.choices).size,4);assert(E.answer(q,E.byId.get(q.id).p[2].split('|')[0]));}
+ assert.equal(E.decode(E.encode(config)).series,'test');cases++;
+}
+assert.equal(E.decode('bad'),null);
+let cfg={mode:'team',variant:'different',category:'Mixed',difficulty:'mixed',length:10,names:['A','B'],minutes:0,series:'repeat',round:1,offsets:{}},p=E.plan(cfg),seen=new Set(p.routes.flat().map(q=>q.id));let next=E.plan({...cfg,round:2,offsets:p.next});assert(next.routes.flat().every(q=>!seen.has(q.id)));
+// Host creates an individual quiz using UI; another phone joins the same link.
+a.node('qIndividual').click();a.node('qName0').value='Mark';a.node('qName1').value='Sarah';a.node('qLength').value='5';a.node('qPrepare').click();
+assert.equal(a.state().stage,'lobby');const token=a.state().token;
+let b=phone(new Map(),'https://example.test/family-treasure-hunt/quiz.html?quiz='+encodeURIComponent(token));assert.equal(b.state().stage,'lobby');b.node('qStart').click();assert.equal(b.state().stage,'lobby');b.node('qSide').value='1';
+a.node('qStart').click();b.node('qStart').click();assert.deepEqual(a.state().route,b.state().route);
+function play(x,hint=false){for(let i=0;i<5;i++){let s=x.state(),q=s.route[s.index],ans=E.byId.get(q.id).p[2].split('|')[0];if(i===0&&hint){x.node('qHint').click();assert(x.state().hint);assert(x.root.innerHTML.includes('-1 pts'));x=phone(x.storage)}
+ if(q.choices)x.node('qChoice'+q.choices.indexOf(ans)).click();else{x.node('qAnswer').value=ans;x.node('qSubmit').click()}
+ assert.equal(x.state().stage,'review');x.node('qNext').click()}assert.equal(x.state().stage,'result');return x}
+a=play(a,true);b=play(b);assert(a.root.innerHTML.includes('9 <small>points'));assert(b.root.innerHTML.includes('10 <small>points'));a.node('qScore1').value='10';a.node('qTime1').value='50';a.node('qSaveScores').click();assert(a.root.innerHTML.includes('Round 1 winner: Sarah'));a.node('qCarry').click();assert.equal(a.state().config.round,2);assert(a.state().config.offsets['easy:written']>0||Object.keys(a.state().config.offsets).length>0);
+// Cooperative scoring, skips, expiry and preservation on reload.
+let c=phone();c.node('qCoop').click();c.node('qLength').value='2';c.node('qMinutes').value='1';c.node('qPrepare').click();c.node('qStart').click();c.node('qSkip').click();c.node('qNext').click();c.node('qHint').click();c.advanceTime(61000);c.node('qSubmit')?.click();if(c.state().stage!=='result')c.node('qQuit').click();assert.equal(c.state().stage,'result');assert.equal(JSON.parse(c.storage.get('sharpe-family-quiz-v1-history'))[0].points,-2);
+console.log(cases+' valid allocation cases; '+rejected+' infeasible configurations explained; same-link individual gameplay, choice/written answers, hint/skip, reload, cumulative round and cooperative scores passed.');

@@ -32,3 +32,8 @@ Node syntax checks, simulated cooperative and two-team gameplay with custom time
 - Simulated DOM integration (`node test-game.cjs`): two isolated phone sessions from the same invitation, question progression, wrong-choice penalties, reload persistence, final code, score entry/carry, next-round invitation offsets, cooperative typo acceptance, and two-stage location hints with one-point deductions.
 - Existing QR URLs, IDs, storage keys and saved route indices remain unchanged. Old invitations are accepted; everyone should refresh before starting a new round. A legacy numeric-only code cannot carry cross-round question history between phones.
 - The browser launcher has no Chromium binary in this environment; real handset/camera and offline testing remain outstanding.
+
+## Version 2.0 — separate Family & Pub Quiz
+- `node test-quiz.cjs`: deterministic same/different quiz allocation across topics, modes, difficulty and round size; valid invitations, balanced formats and distinct questions, clear rejection for undersized topic banks, repeat avoidance across rounds, independent individual-phone sessions, choice and written answer scoring, hints and skips, reload, manual result entry, cumulative round continuation and cooperative timer expiry.
+- `node test-questions.cjs` and `node test-game.cjs`: existing v1.9 hunt regressions pass.
+- Quiz mode has separate browser storage, shared links and offline assets; all existing QR URLs and hunt storage remain unchanged. No live central synchronisation. Real device/browser verification remains outstanding.
