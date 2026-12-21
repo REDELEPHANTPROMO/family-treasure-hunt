@@ -5,7 +5,7 @@ function phone(storage=new Map(),search=''){
  const app=mk('app');Object.defineProperty(app,'innerHTML',{get(){return this.html},set(html){this.html=html;for(const k of [...nodes.keys()])if(!['app','printLink','home','closeHelp'].includes(k))nodes.delete(k);for(const m of html.matchAll(/id="([^"]+)"/g))nodes.set(m[1],mk(m[1]))}});
  nodes.set('app',app);for(const k of ['printLink','home','closeHelp'])nodes.set(k,mk(k));
  const c=vm.createContext({FamilyLive:{active:()=>false,codeFrom:()=>null,forget(){},update(){},paint(){},mount(a){this.adapter=a},create(){return Promise.resolve(false)}},console,TextEncoder,TextDecoder,URL,URLSearchParams,btoa,atob,setInterval(){},document:{getElementById:id=>nodes.get(id)||null},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},location:{search,hash:'',pathname:'/'},history:{replaceState(){}},confirm:()=>true,alert(){},navigator:{},scrollTo(){},addEventListener(){}});
- c.window=c;vm.runInContext(questions,c);vm.runInContext(source,c);
+ c.window=c;vm.runInContext(fs.readFileSync('celebrate.js','utf8'),c);vm.runInContext(questions,c);vm.runInContext(source,c);
  return {run:s=>vm.runInContext(s,c),node:id=>nodes.get(id),app,storage};
 }
 let a=phone(),b=phone();
@@ -38,7 +38,7 @@ const home=phone(),markup=home.app.innerHTML;
 assert.equal((markup.match(/<article class="mode-card /g)||[]).length,7);
 assert.match(markup,/mode-coop/);assert.match(markup,/mode-team/);assert.match(markup,/mode-quiz/);
 assert.match(markup,/id="quizMode" href="quiz.html"/);assert.match(markup,/id="speedMode" href="speed.html"/);
-assert(fs.existsSync('quiz.html'));assert.match(fs.readFileSync('index.html','utf8'),/style.css\?v=12/);
+assert(fs.existsSync('quiz.html'));assert.match(fs.readFileSync('index.html','utf8'),/style.css\?v=13/);
 home.node('new').click();assert.equal(home.run('state.stage'),'config');
 const teamsHome=phone();teamsHome.node('competitive').click();assert.equal(teamsHome.run('state.stage'),'compMenu');
 console.log('Home screen: seven game cards, both hunt navigation buttons and quiz link verified.');
