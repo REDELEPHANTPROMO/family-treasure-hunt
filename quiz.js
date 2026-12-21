@@ -86,10 +86,10 @@ window.QuizEngine=QuizEngine;
   s.draft=draft;save();return draft;
  }
  async function prepare(){
-  const d=readDraft(),config={...d,names:d.names.map(n=>n.trim()),series:('q-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)),round:1,offsets:{}};
+  const d=readDraft(),config={...d,names:(FamilyLive.profileEnabled&&d.mode!=='coop'?d.names.slice(0,2):d.names).map(n=>n.trim()),series:('q-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)),round:1,offsets:{}};
   if(!E.valid(config))return error('Enter unique non-empty names, 2–30 questions and a time limit of 0–180 minutes.');
   try{E.plan(config)}catch(e){let smaller=0;for(let n=config.length-1;n>=2;n--){try{E.plan({...config,length:n});smaller=n;break}catch{}}return error(e.message+(smaller?' With your other settings, try '+smaller+' questions.':''))}
-  s={stage:'lobby',config,token:E.encode(config),host:true,side:0};remember(s.token);move('lobby');if(config.mode!=='coop')await FamilyLive.create(s.token,config.names,0);render()
+  s={stage:'lobby',config,token:E.encode(config),host:true,side:0};remember(s.token);move('lobby');if(config.mode!=='coop')await FamilyLive.create(s.token,d.names,0);render()
  }
  function joinToken(raw){if(FamilyLive.codeFrom(raw)){FamilyLive.join(raw);return}FamilyLive.forget();
   let token=String(raw||'').trim();if(!E.decode(token)){try{token=new URL(token).searchParams.get('quiz')||''}catch{}}
@@ -119,7 +119,7 @@ window.QuizEngine=QuizEngine;
  function finish(){
   if(s.stage==='result')return;s.pendingPenalty=s.stage==='play'&&s.hint;s.finished=c().minutes&&expired()?s.started+c().minutes*60000:Date.now();
   const record={series:c().series,round:c().round,side:s.side,name:c().names[s.side],points:score(),seconds:seconds(),length:c().length,answered:s.entries.length,breakdown:scoreBreakdown()};
-  put(HIST,[record,...history().filter(h=>!(h.series===record.series&&h.round===record.round&&h.side===record.side))]);move('result')
+  put(HIST,[record,...history().filter(h=>!(h.series===record.series&&h.round===record.round&&h.side===record.side))]);window.FamilyLive?.archive?.({gameId:record.series+':'+record.round+':'+record.side,points:record.points,seconds:record.seconds});move('result')
  }
  function submit(raw,skip=false){
   if(s.stage!=='play')return;if(expired())return finish();
@@ -172,7 +172,7 @@ window.QuizEngine=QuizEngine;
   }else if(s.stage==='setup'){
    draft=s.draft||draft;
    const max=draft.mode==='team'?4:10;
-   out=panel('<h2>'+esc(labelMode(draft.mode))+'</h2><div class="quiz-form">'+(draft.mode==='coop'?'':label('qCount',draft.mode==='team'?'Number of teams':'Number of players')+select('qCount',options(Array.from({length:max-1},(_,i)=>i+2)),draft.names.length))+draft.names.map((n,i)=>label('qName'+i,draft.mode==='coop'?'Group name':(draft.mode==='team'?'Team ':'Player ')+(i+1))+input('qName'+i,n,'text','maxlength="35"')).join('')+label('qCategory','Question topic')+select('qCategory',E.categories,draft.category)+label('qDifficulty','Difficulty')+select('qDifficulty',[['mixed','Mixed'],['easy','Easy'],['medium','Medium'],['hard','Hard']],draft.difficulty)+label('qLength','Questions per round')+input('qLength',draft.length,'number','min="2" max="30" step="1"')+label('qMinutes','Time limit (minutes, 0 = no limit)')+input('qMinutes',draft.minutes,'number','min="0" max="180" step="1"')+label('qQuestionSeconds','Time per question')+select('qQuestionSeconds',[[0,'No question timer'],...[5,10,15,20,25,30,45,60].map(n=>[n,n+' seconds'])],draft.secondsPerQuestion||0)+(draft.mode==='coop'?'':label('qVariant','Question allocation')+select('qVariant',[['same','Same questions for everyone'],['different','Different but balanced questions']],draft.variant))+msg()+'<p class="muted">Questions include written and multiple-choice answers. Single topics have smaller question banks; Mixed gives the most variety.</p>'+rules(true)+'<div class="stack">'+button('qPrepare','Create quiz')+button('qMenu','Back','ghost full')+'</div></div>');
+   out=panel('<h2>'+esc(labelMode(draft.mode))+'</h2><div class="quiz-form">'+(draft.mode==='coop'?'':label('qCount',draft.mode==='team'?'Maximum teams':'Maximum players')+select('qCount',options(Array.from({length:max-1},(_,i)=>i+2)),draft.names.length))+'<div '+(draft.mode==='coop'?'':'hidden')+'>'+draft.names.map((n,i)=>label('qName'+i,draft.mode==='coop'?'Group name':(draft.mode==='team'?'Team ':'Player ')+(i+1))+input('qName'+i,n,'text','maxlength="35"')).join('')+'</div>'+(draft.mode==='coop'?'':'<p class="muted">Players choose their own name and avatar when they join.</p>')+label('qCategory','Question topic')+select('qCategory',E.categories,draft.category)+label('qDifficulty','Difficulty')+select('qDifficulty',[['mixed','Mixed'],['easy','Easy'],['medium','Medium'],['hard','Hard']],draft.difficulty)+label('qLength','Questions per round')+input('qLength',draft.length,'number','min="2" max="30" step="1"')+label('qMinutes','Time limit (minutes, 0 = no limit)')+input('qMinutes',draft.minutes,'number','min="0" max="180" step="1"')+label('qQuestionSeconds','Time per question')+select('qQuestionSeconds',[[0,'No question timer'],...[5,10,15,20,25,30,45,60].map(n=>[n,n+' seconds'])],draft.secondsPerQuestion||0)+(draft.mode==='coop'?'':label('qVariant','Question allocation')+select('qVariant',[['same','Same questions for everyone'],['different','Different but balanced questions']],draft.variant))+msg()+'<p class="muted">Questions include written and multiple-choice answers. Single topics have smaller question banks; Mixed gives the most variety.</p>'+rules(true)+'<div class="stack">'+button('qPrepare','Create quiz')+button('qMenu','Back','ghost full')+'</div></div>');
   }else if(s.stage==='join'){
    out=panel('<h2>Join a quiz</h2>'+label('qInvite','Paste the invitation link or code')+input('qInvite','')+label('qSaved','Saved invitations')+select('qSaved',[['','Select a saved quiz'],...invites().map(t=>{const i=E.decode(t);return [t,i.names.join(' / ')+' · round '+i.round+' · '+i.category]})],'')+msg()+'<div class="stack quiz-actions">'+button('qOpen','Open quiz')+button('qMenu','Back','ghost full')+'</div>');
   }else if(s.stage==='lobby'){
@@ -198,6 +198,7 @@ window.QuizEngine=QuizEngine;
  setInterval(tick,500);
  const incoming=new URL(location.href).searchParams.get('quiz');
  render();FamilyLive.mount({
+ build(v){const i=E.decode(v.invite);if(!i)throw Error('Invalid quiz settings');const config={...i,names:v.names,round:1,offsets:{}};if(!E.valid(config))throw Error('Invalid player names or group size');E.plan(config);return E.encode(config)},
  enter(v,prev){const config=E.decode(v.invite);if(!config)return;const side=v.side-1;if(s.token===v.invite&&s.side===side&&['lobby','play','review','result'].includes(s.stage)){render();return}
   if(prev&&prev.generation!==v.generation){const old=c()?.series;put(HIST,history().filter(h=>h.series!==old))}
   s={stage:'lobby',config,token:v.invite,host:v.host,side};remember(s.token);move('lobby')},
