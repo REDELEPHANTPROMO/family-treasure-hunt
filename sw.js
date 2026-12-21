@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='sharpe-hunt-v2.1';
-const FILES=['./','./index.html','./style.css?v=8','./app.js?v=12','./puzzles.js?v=3','./qr.js','./install.js?v=1','./manifest.webmanifest','./icon-192.png','./icon-512.png','./quiz.html','./quiz.css?v=1','./quiz-bank.js?v=1','./quiz.js?v=1'];
+const CACHE='sharpe-hunt-v2.2';
+const FILES=['./','./index.html','./style.css?v=8','./app.js?v=12','./puzzles.js?v=3','./qr.js','./install.js?v=1','./manifest.webmanifest','./icon-192.png','./icon-512.png','./quiz.html','./quiz.css?v=2','./quiz-bank.js?v=1','./quiz.js?v=2'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('sharpe-hunt-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{

@@ -32,3 +32,15 @@ a=play(a,true);b=play(b);assert(a.root.innerHTML.includes('9 <small>points'));as
 // Cooperative scoring, skips, expiry and preservation on reload.
 let c=phone();c.node('qCoop').click();c.node('qLength').value='2';c.node('qMinutes').value='1';c.node('qPrepare').click();c.node('qStart').click();c.node('qSkip').click();c.node('qNext').click();c.node('qHint').click();c.advanceTime(61000);c.node('qSubmit')?.click();if(c.state().stage!=='result')c.node('qQuit').click();assert.equal(c.state().stage,'result');assert.equal(JSON.parse(c.storage.get('sharpe-family-quiz-v1-history'))[0].points,-2);
 console.log(cases+' valid allocation cases; '+rejected+' infeasible configurations explained; same-link individual gameplay, choice/written answers, hint/skip, reload, cumulative round and cooperative scores passed.');
+
+// v2.2: scoring explanation, exact totals and all deduction types.
+const eleven=E.breakdown([...Array.from({length:7},()=>({correct:true})),...Array.from({length:3},()=>({skip:true,correct:false}))],10);
+assert.equal(eleven.total,11);assert.equal(eleven.skipped,3);
+const two=E.breakdown([...Array.from({length:4},()=>({correct:true})),...Array.from({length:6},()=>({skip:true,correct:false}))],10);assert.equal(two.total,2);
+const mixed=E.breakdown([{correct:true,hint:true},{correct:false,hint:true},{skip:true,hint:false}],5,true);
+assert.equal(mixed.total,-3);assert.equal(mixed.correct,1);assert.equal(mixed.wrong,1);assert.equal(mixed.skipped,1);assert.equal(mixed.hints,3);assert.equal(mixed.unanswered,2);
+assert(c.root.innerHTML.includes('How your score was calculated'));assert(c.root.innerHTML.includes('Unanswered questions'));assert(c.root.innerHTML.includes('Final score</th><td><strong>-2'));
+const saved=JSON.parse(c.storage.get('sharpe-family-quiz-v1-history'))[0];assert.equal(saved.breakdown.hints,1);assert.equal(saved.breakdown.total,-2);
+c.node('qMenu').click();c.node('qHistory').click();assert(c.root.innerHTML.includes('Final score'));
+let d=phone();d.node('qCoop').click();assert(d.root.innerHTML.includes('How points work'));d.node('qLength').value='2';d.node('qPrepare').click();assert(d.root.innerHTML.includes('How points work'));d.node('qStart').click();assert(d.root.innerHTML.includes('How points work'));d.node('qHint').click();d.node('qSkip').click();assert(d.root.innerHTML.includes('Question total: −2'));assert(d.root.innerHTML.includes('-2 pts'));
+console.log('Scoring explanation: 11- and 2-point examples, separate wrong/skip/hint/unanswered subtotals, pending hint, history and per-question feedback passed.');

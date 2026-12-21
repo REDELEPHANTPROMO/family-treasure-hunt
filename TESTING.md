@@ -41,3 +41,7 @@ Node syntax checks, simulated cooperative and two-team gameplay with custom time
 ## Version 2.1 — festive game menu
 - Three equally weighted Christmas-themed cards for cooperative hunt, team hunt and pub quiz. Responsive styling uses one card per row on phones and three equal columns on larger screens.
 - Simulated home navigation confirms both existing hunt buttons and the separate quiz link. All quiz and hunt regression tests passed. Actual handset visual and camera testing remain outstanding.
+
+## Version 2.2 — quiz scoring explanation
+- Before and during each round, the scoring rules are visible; feedback shows the question points and hint deduction. After each round, the separate right/wrong/skip/hint/unanswered subtotals add to the final score; newly saved local results retain this breakdown.
+- Automated tests confirm 11-point and 2-point examples, all deduction types, pending hint on expiry, total reconciliation, saved history, and all prior quiz and treasure hunt regressions. No scoring rules changed.
