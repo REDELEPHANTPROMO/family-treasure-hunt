@@ -37,3 +37,7 @@ Node syntax checks, simulated cooperative and two-team gameplay with custom time
 - `node test-quiz.cjs`: deterministic same/different quiz allocation across topics, modes, difficulty and round size; valid invitations, balanced formats and distinct questions, clear rejection for undersized topic banks, repeat avoidance across rounds, independent individual-phone sessions, choice and written answer scoring, hints and skips, reload, manual result entry, cumulative round continuation and cooperative timer expiry.
 - `node test-questions.cjs` and `node test-game.cjs`: existing v1.9 hunt regressions pass.
 - Quiz mode has separate browser storage, shared links and offline assets; all existing QR URLs and hunt storage remain unchanged. No live central synchronisation. Real device/browser verification remains outstanding.
+
+## Version 2.1 — festive game menu
+- Three equally weighted Christmas-themed cards for cooperative hunt, team hunt and pub quiz. Responsive styling uses one card per row on phones and three equal columns on larger screens.
+- Simulated home navigation confirms both existing hunt buttons and the separate quiz link. All quiz and hunt regression tests passed. Actual handset visual and camera testing remain outstanding.

@@ -32,3 +32,13 @@ for(let t=0;t<2;t++){
 }
 const p=phone();p.run("state=defaults();state.settings.names=['A','B'];state.settings.per=1;state.records=[{room:'Lounge',place:'Under table',clue:'Look',person:0,card:1},{room:'Lounge',place:'Behind cushion',clue:'Look',person:1,card:2}];state.cards=[1,2];begin();state.route[0].puzzle=PUZZLES.findIndex(p=>p[2]==='reindeer|a reindeer');state.route[0].choices=null;state.stage='puzzle';save();render()");p.node('answer').value='Raindeer!';p.node('answerBtn').click();assert.equal(p.run('state.index'),1);assert.equal(p.run('compScore().points'),4);
 console.log('Simulated DOM: two isolated team sessions, same link, unique questions, progressive hints and deductions, choice penalties, reload, final lock, results/carry, cooperative typo pass.');
+
+// v2.1 home: equal game mode cards retain the original navigation handlers.
+const home=phone(),markup=home.app.innerHTML;
+assert.equal((markup.match(/<article class="mode-card /g)||[]).length,3);
+assert.match(markup,/mode-coop/);assert.match(markup,/mode-team/);assert.match(markup,/mode-quiz/);
+assert.match(markup,/id="quizMode" href="quiz.html"/);
+assert(fs.existsSync('quiz.html'));assert.match(fs.readFileSync('index.html','utf8'),/style.css\?v=8/);
+home.node('new').click();assert.equal(home.run('state.stage'),'config');
+const teamsHome=phone();teamsHome.node('competitive').click();assert.equal(teamsHome.run('state.stage'),'compMenu');
+console.log('Home screen: three equal cards, both hunt navigation buttons and quiz link verified.');
