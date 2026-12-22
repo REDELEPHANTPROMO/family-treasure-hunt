@@ -1,8 +1,8 @@
 'use strict';
 // A complete, versioned app shell: a new worker only becomes active after all
 // assets have downloaded and the previous version's tabs have closed.
-const CACHE='sharpe-hunt-v3.2.2';
-const FILES=['./','./index.html','./style.css?v=15','./app.js?v=20','./puzzles.js?v=3','./qr.js','./avatar.js?v=2','./sounds.js?v=1','./celebrate.js?v=2','./live.js?v=10','./install.js?v=2','./manifest.webmanifest','./icon-192.png','./icon-512.png','./speed.html','./speed.js?v=6','./quiz.html','./quiz.css?v=3','./quiz-bank.js?v=3','./quiz.js?v=11'];
+const CACHE='sharpe-hunt-v3.2.3';
+const FILES=['./','./index.html','./style.css?v=15','./app.js?v=20','./puzzles.js?v=3','./qr.js','./avatar.js?v=3','./sounds.js?v=1','./celebrate.js?v=2','./live.js?v=10','./install.js?v=2','./manifest.webmanifest','./icon-192.png','./icon-512.png','./speed.html','./speed.js?v=6','./quiz.html','./quiz.css?v=3','./quiz-bank.js?v=3','./quiz.js?v=11'];
 const absolute=p=>new URL(p,self.registration.scope).href;
 const assets=new Set(FILES.map(absolute));
 const pages=new Set(['./','./index.html','./quiz.html','./speed.html'].map(absolute));
