@@ -43,11 +43,22 @@ with sync_playwright() as p:
             page.get_by_role('button',name='A',exact=True).click()
             assert page.get_by_role('button',name='A',exact=True).is_disabled()
         elif game=='mystery':
-            page.get_by_role('button',name='Ask and pass turn').click()
-            assert page.locator('.classic-clues li').count()==1
+            page.get_by_role('button',name='Select Alex',exact=True).click()
+            page.get_by_role('button',name='Player 2 — ready',exact=True).click()
+            page.get_by_role('button',name='Select Sam',exact=True).click()
+            page.get_by_role('button',name='Player 1 — ready',exact=True).click()
+            page.get_by_role('button',name='Ask question').click()
+            page.get_by_role('button',name='Player 2 — ready',exact=True).click()
+            page.once('dialog',lambda d:d.accept())
+            page.get_by_role('button',name='Select Alex',exact=True).click()
+            page.get_by_text('Player 2 wins!',exact=True).wait_for()
         else:
-            page.get_by_role('button',name='Hide answer & pass the phone').click()
-            page.get_by_role('button',name='Correct guess').click()
+            page.get_by_role('button',name='Start guessing').click()
+            page.get_by_role('button',name='✓ Correct').click()
+            page.get_by_role('button',name='End turn').click()
+            page.get_by_role('button',name='Start guessing').click()
+            page.get_by_role('button',name='↻ Pass').click()
+            page.get_by_role('button',name='End turn').click()
             page.get_by_text('Player 1 wins!',exact=True).wait_for()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),game
         print('PASS mobile',game,flush=True)
