@@ -2,9 +2,9 @@
 window.FamilyLive=(()=>{
  const kind=location.pathname.endsWith('speed.html')?'speed':location.pathname.endsWith('quiz.html')?'quiz':'hunt';
  const pageMode=kind==='speed'?new URL(location.href).searchParams.get('mode'):null;
- const key='family-live-v1-'+kind+(['gamble','survival','bingo'].includes(pageMode)?'-'+pageMode:''), profileKey='family-profile-v1', endpoint='https://sadaljxewvsiryxqhkdf.supabase.co/functions/v1/family-session';
+ const key='family-live-v1-'+kind+(['buzzer','gamble','survival','bingo'].includes(pageMode)?'-'+pageMode:''), profileKey='family-profile-v1', endpoint='https://sadaljxewvsiryxqhkdf.supabase.co/functions/v1/family-session';
  const random=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>v.toString(16).padStart(2,'0')).join('');
- let archiving=false;
+ let archiving=false;const greeted=new Set();
  let suspended=false;let session=null,profile=null,adapter=null,remote=null,busy=false,status='',lastSend='',newest='',panel=null,profileBar=null,dialog=null,queue=Promise.resolve(),picked='',profileResolver=null;
  try{session=JSON.parse(localStorage.getItem(key));profile=JSON.parse(localStorage.getItem(profileKey))}catch{}
  const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
@@ -76,7 +76,7 @@ window.FamilyLive=(()=>{
  function syncPending(force=false){if(!profile?.token||!navigator.onLine)return;flushArchive();const m=readQuestions(questionPrefix+profileIdentity());if(force||m.pending.length||m.importIds?.length||Date.now()-lastQuestionPull>60000)syncQuestions(true)}
  function saveProfile(){try{if(profile)localStorage.setItem(profileKey,JSON.stringify(profile));else localStorage.removeItem(profileKey)}catch{}lastQuestionPull=0;paintProfile();syncPending(true)}
  function forget(){suspended=false;session=null;remote=null;lastSend='';newest='';save();paint()}
- function link(){const u=new URL(location.href);u.search='';u.hash='';if(kind==='speed'){let variant=pageMode;try{variant=JSON.parse(remote?.invite||'{}').variant||pageMode}catch{}if(['gamble','survival','bingo'].includes(variant))u.searchParams.set('mode',variant)}u.searchParams.set('live',session.code);return u.href}
+ function link(){const u=new URL(location.href);u.search='';u.hash='';if(kind==='speed'){let variant=pageMode;try{variant=JSON.parse(remote?.invite||'{}').variant||pageMode}catch{}if(['buzzer','gamble','survival','bingo'].includes(variant))u.searchParams.set('mode',variant)}u.searchParams.set('live',session.code);return u.href}
  function codeFrom(value){let s=String(value||'').trim();try{s=new URL(s).searchParams.get('live')||''}catch{}return /^[0-9a-f]{12}$/i.test(s)?s.toUpperCase():null}
  async function request(body,timeout=12000){
   if(!navigator.onLine)throw Error('Offline. Connect to the internet for online games and profile synchronisation.');
@@ -94,6 +94,7 @@ window.FamilyLive=(()=>{
  }
  function apply(v){const prev=remote;if(prev&&JSON.stringify(prev.names)===JSON.stringify(v.names)){for(const [side,player] of Object.entries(v.players||{})){if(!player.avatar&&prev.players[side]?.avatar)player.avatar=prev.players[side].avatar}}remote=v;session.round=v.round;session.generation=v.generation;session.side=v.side;session.host=v.host;save();status='';paint();
   const marker=v.generation+':'+v.round+':'+v.side;
+  if(v.open&&v.side&&!greeted.has(v.code+':'+v.side)){greeted.add(v.code+':'+v.side);window.FamilySound?.play('join')}
   if(!v.open&&v.side&&newest!==marker){newest=marker;lastSend='';adapter.enter(v,prev);paint()}
   if(!v.open&&v.side&&v.started)adapter.start(v);
   adapter.onRemote?.(v);
@@ -101,8 +102,8 @@ window.FamilyLive=(()=>{
  function run(action,extra={}){const cur=session;const task=queue.catch(()=>{}).then(async()=>{if(cur!==session)return;busy=true;try{const v=await rpc(action,extra);apply(v);return v}catch(e){status=e.message;paint();throw e}finally{busy=false}});queue=task;return task}
  function safe(action,extra){return run(action,extra).catch(()=>null)}
  function btn(label,fn,disabled=false){const b=el('button',label);b.type='button';b.className='secondary';b.disabled=disabled;b.onclick=fn;return b}
- function avatarNode(value){if(typeof value==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(value)){const image=el('img');image.src=value;image.alt='';image.className='player-avatar';return image}const a=el('span',value||'🙂');a.className='player-avatar emoji';return a}
- function paintProfile(){if(!profileBar)return;profileBar.replaceChildren();const who=el('div');who.className='profile-who';who.append(avatarNode(profile?.avatar),el('strong',profile?.name||'New player'));profileBar.append(who,btn(profile?'My profile & history':'Create my profile',()=>{if(adapter?.profileLocked?.())alert('Finish your current quiz before changing your profile.');else showProfile()}));}
+ function avatarNode(value,pose='idle'){if(window.FamilyAvatar?.valid(value)){const n=el('span');n.className='player-avatar character-avatar';n.append(FamilyAvatar.node(value,pose));return n}if(typeof value==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(value)){const image=el('img');image.src=value;image.alt='';image.className='player-avatar';return image}const a=el('span',value||'🙂');a.className='player-avatar emoji';return a}
+ function paintProfile(){if(!profileBar)return;profileBar.replaceChildren();const who=el('div');who.className='profile-who';who.append(avatarNode(profile?.avatar||window.FamilyAvatar?.guest()),el('strong',profile?.name||'New player'));profileBar.append(who,btn(profile?'My profile & history':'Create my profile',()=>{if(adapter?.profileLocked?.())alert('Finish your current quiz before changing your profile.');else showProfile()}));if(window.FamilySound)profileBar.append(FamilySound.control());}
  function addLabel(parent,name,input){const l=el('label',name);l.append(input);parent.append(l)}
  function profileDialog(){if(dialog)return dialog;dialog=el('dialog');dialog.className='profile-dialog';document.body.append(dialog);dialog.addEventListener('cancel',()=>{if(profileResolver){profileResolver(null);profileResolver=null}});return dialog}
  function closeProfile(value){dialog?.close();if(profileResolver){const resolve=profileResolver;profileResolver=null;resolve(value)}}
@@ -112,7 +113,7 @@ window.FamilyLive=(()=>{
  function showProfile(){
   const d=profileDialog();d.replaceChildren();const heading=el('h2',profile?'My profile':'Create your player profile');const note=el('p',profile?'Your name and avatar will appear when you join new games.':'Choose the name and avatar you want your family to see.');d.append(heading,note);
   const name=el('input');name.type='text';name.maxLength=35;name.value=profile?.name||'';name.placeholder='Your name or team name';addLabel(d,'Player name',name);
-  let avatar=profile?.avatar||'🙂';const preview=el('div');preview.className='avatar-preview';const refresh=()=>{preview.replaceChildren(avatarNode(avatar))};refresh();d.append(preview);
+  let avatar=profile?.avatar||window.FamilyAvatar?.guest()||'🙂';const preview=el('div');preview.className='avatar-preview';const refresh=()=>{preview.replaceChildren(avatarNode(avatar))};refresh();d.append(preview);if(window.FamilyAvatar){const customize=btn('Create / customise cartoon avatar',()=>{customize.hidden=true;const ed=FamilyAvatar.editor(avatar,v=>{avatar=v;refresh()});customize.after(ed)});d.append(customize);if(!profile)d.append(btn('Save avatar on this device (no account)',()=>{if(FamilyAvatar.valid(avatar)){FamilyAvatar.saveGuest(avatar);paintProfile();closeProfile(null)}else message.textContent='Choose a cartoon avatar first.'}));}
   const choices=el('div');choices.className='avatar-choices';for(const emoji of ['🙂','😎','🦊','🐱','🐶','🐼','🦁','🐸','🦄','🎅','👑','🚂','⚽','🎮','🌟','🎄']){const b=btn(emoji,()=>{avatar=emoji;refresh()});b.setAttribute('aria-label','Avatar '+emoji);choices.append(b)}d.append(choices);
   const file=el('input');file.type='file';file.accept='image/jpeg,image/png,image/webp,image/gif';addLabel(d,'Or upload your own photo',file);
   const message=el('p');message.className='muted';d.append(message);file.onchange=async()=>{try{avatar=await imageFile(file.files[0]);refresh();message.textContent='Photo ready.'}catch(e){message.textContent=e.message}};
@@ -143,7 +144,7 @@ window.FamilyLive=(()=>{
   const v=remote;
   const result=window.FamilyCelebrate?.liveResult(v);
   if(v.open){panel.append(el('h2','Waiting room'),el('p',v.names.length+' / '+v.limit+' players joined'+(v.host?' · You are the host':'')));
-   for(let i=0;i<v.names.length;i++){const item=el('div');item.className='lobby-person';item.append(avatarNode(v.players[i+1]?.avatar),el('strong',v.names[i]));if(v.side===i+1)item.append(el('small','You'));if(v.host)item.append(btn('Remove',()=>{if(confirm('Remove '+v.names[i]+' from this waiting room?'))safe('lobby_remove',{side:i+1})}));panel.append(item)}
+   for(let i=0;i<v.names.length;i++){const item=el('div');item.className='lobby-person';item.append(avatarNode(v.players[i+1]?.avatar,'wave'),el('strong',v.names[i]));if(v.side===i+1)item.append(el('small','You'));if(v.host)item.append(btn('Remove',()=>{if(confirm('Remove '+v.names[i]+' from this waiting room?'))safe('lobby_remove',{side:i+1})}));panel.append(item)}
    if(!v.side)panel.append(btn(v.host?'Join as player':'Join with my profile',()=>safe('lobby_join')));
    else panel.append(btn('Leave waiting room',async()=>{if(await safe('lobby_leave')&&!v.host){forget();adapter.leave?.()}}));
    if(v.host){panel.append(el('p','You can host without playing. Share this link so everyone enters their own name and avatar.'));panel.append(btn('Lock players & prepare game',()=>lockLobby(v),v.names.length<2))}
@@ -192,5 +193,6 @@ window.FamilyLive=(()=>{
   navigator.serviceWorker.addEventListener('controllerchange',check);
   navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(check).catch(()=>{known=true;show()});
  }
- return {syncQuestions,questionIdentity:profileIdentity,questionHistory:async()=>profile?(await profileRpc('questions_seen',profile.token)):{seen:[],dates:{},cycles:{},recent:[]},questionMark:event=>profile?profileRpc('question_mark',profile.token,event):Promise.resolve(),groupQuestions:async cfg=>(await rpc('question_group',{category:cfg.category,difficulty:cfg.difficulty})),profileEnabled:true,profileName:()=>profile?.name||'',resume(){suspended=false;paint();if(session)safe('read')},action:safe,archive,mount,create,join,codeFrom,share,update,forget,paint,active:()=>!!session&&!suspended,remote:()=>remote,ready:()=>safe('ready'),link:()=>session?link():''};
+ return {profileAvatar:()=>profile?.avatar||window.FamilyAvatar?.guest(),syncQuestions,questionIdentity:profileIdentity,questionHistory:async()=>profile?(await profileRpc('questions_seen',profile.token)):{seen:[],dates:{},cycles:{},recent:[]},questionMark:event=>profile?profileRpc('question_mark',profile.token,event):Promise.resolve(),groupQuestions:async cfg=>(await rpc('question_group',{category:cfg.category,difficulty:cfg.difficulty})),profileEnabled:true,profileName:()=>profile?.name||'',resume(){suspended=false;paint();if(session)safe('read')},action:safe,archive,mount,create,join,codeFrom,share,update,forget,paint,active:()=>!!session&&!suspended,remote:()=>remote,ready:()=>safe('ready'),link:()=>session?link():''};
 })();
+
