@@ -134,3 +134,44 @@ body:has(#classicApp) .profile-bar .sound-toggle{margin:0;min-width:0;padding:7p
 .classic-panel [hidden]{display:none!important}
 .classic-thinking{text-align:center;font-weight:800;color:var(--deep);padding:9px;background:var(--tint);border-radius:12px;animation:thinking-pulse .85s ease-in-out infinite alternate}
 @keyframes thinking-pulse{from{opacity:.65}to{opacity:1}}
+
+/* v3.7: stable, large play surfaces; only active board matches use this layout. */
+body:has(.board-play){overflow-anchor:none}
+body:has(.board-play) .mast{padding:7px max(8px,calc((100vw - 1100px)/2));min-height:48px}
+body:has(.board-play) .profile-bar{margin:4px auto 0;max-width:1100px;padding:3px 8px}
+body:has(.board-play) #classicApp{max-width:1160px;padding:5px 4px 12px}
+.classic-panel.board-play{max-width:none;width:100%;padding:5px;gap:5px;margin:0 auto;box-shadow:none;border-radius:10px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"info" "surface" "details";align-items:start}
+.board-info{grid-area:info;display:grid;gap:4px;min-width:0}
+.board-surface{grid-area:surface;min-width:0;display:grid;gap:5px;justify-items:center}
+.board-details{grid-area:details;display:grid;gap:8px;min-width:0}
+.board-play .classic-hero{display:none}
+.board-play .classic-score{gap:4px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.board-play .classic-score>div{height:46px;min-height:46px;padding:3px 5px;gap:4px;overflow:hidden}
+.board-play .classic-score svg{width:27px;height:38px}
+.board-play .classic-score>div>div{min-width:0;flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px}
+.board-play .classic-score strong{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:1.15}
+.board-play .classic-score small,.board-play .piece-badge{display:inline-flex;font-size:10px;margin:0;line-height:1.1}
+.board-play .classic-score>div.active::after{right:4px;top:3px}
+.board-info>p.muted{height:16px;line-height:16px;font-size:11px;text-align:center;overflow:hidden}
+.board-info>.classic-status{height:31px;min-height:31px;line-height:17px;font-size:13px;padding:6px 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board-viewport{width:100%;aspect-ratio:var(--board-ratio,1);max-height:calc(100svh - 24px);overflow:auto;overscroll-behavior:contain;scroll-behavior:auto;position:relative;box-sizing:border-box;border-radius:7px;touch-action:pan-x pan-y pinch-zoom;background:#e9edf0;scrollbar-width:thin}
+.board-viewport .classic-board,.board-viewport .classic-dots{width:calc(100% * var(--board-zoom,1));max-width:none;margin:0;flex:none;overflow:hidden;box-shadow:none;min-width:0}
+.board-viewport .classic-board.checker{grid-template-rows:repeat(8,minmax(0,1fr));border-width:3px;border-radius:7px}
+.board-viewport .classic-board.checker button{width:100%;height:100%;aspect-ratio:auto;font-size:clamp(20px,calc(7vw * var(--board-zoom,1)),64px)}
+.board-viewport .classic-board.four{border-width:3px 3px 7px;padding:4px;gap:3px}
+.board-viewport .classic-board.three{border-width:3px;gap:3px}
+.board-viewport .classic-board button:active:not(:disabled){transform:none}
+.board-tools{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:34px}
+.board-tools button{min-height:30px;padding:4px 12px;line-height:1.15;color:var(--deep);border:1px solid #c8cfda}
+.board-zoom-value{min-width:44px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
+.board-details>p.classic-status{overflow-wrap:anywhere}
+@media (orientation:landscape) and (min-width:600px){
+ .classic-panel.board-play{grid-template-columns:minmax(0,1fr) minmax(165px,245px);grid-template-areas:"surface info" "surface details";grid-template-rows:auto 1fr;gap:10px;padding:6px}
+ .board-viewport{width:min(100%,calc(max(180px,100svh - 125px) * var(--board-ratio,1)));max-height:none}
+ .board-info .classic-score{grid-template-columns:1fr}
+ .board-info>.classic-status{white-space:normal;height:42px;min-height:42px;line-height:15px}
+ .board-viewport .classic-board.checker button{font-size:clamp(20px,calc((100svh - 125px) / 9 * var(--board-zoom,1)),64px)}
+ body:has(.board-play) footer{padding:3px 8px 6px}
+}
+@media (orientation:portrait) and (min-width:600px){.board-viewport{width:min(100%,calc(max(220px,100svh - 250px) * var(--board-ratio,1)))}}
+
