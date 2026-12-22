@@ -17,5 +17,17 @@ for(const game of ['four','three','squares','draughts','chess','hangman','myster
  if(game==='mystery'){click('Ask and pass turn');a(walk(main).some(n=>n.className==='classic-clues'))}
  if(game==='identity'){click('Hide answer & pass the phone');click('Correct guess');a(find('Player 1 wins!'))}
  click('Match setup / saved game');click('Resume saved game');a(walk(main).some(n=>n.className==='classic-score'));
+ if(game==='hangman'){
+  click('Match setup / saved game');walk(main).find(n=>n.tagName==='select').value='custom';click('Start new match');
+  a(find('Player 1 • Choose a secret word'));let secret=walk(main).find(n=>n.attrs['aria-label']==='Secret word');a.equal(secret.type,'password');
+  secret.value='bad word';click('Hide word & pass phone');a(find('Enter a single word using 2–24 letters, without spaces or numbers.'));
+  secret.value='apple';click('Hide word & pass phone');a(find('Player 2 • Your turn'));a(!walk(main).some(n=>n.value==='apple'||n.textContent.includes('APPLE')));a(!walk(main).some(n=>n.type==='password'));
+  click('Match setup / saved game');click('Resume saved game');a(find('Player 2 • Your turn'));
+  for(const l of 'APLE')walk(main).find(n=>n.tagName==='button'&&n.textContent===l).onclick();
+  a(find('Player 2 wins!'));a(find('The word was APPLE'));click('Next round');a(find('Player 2 • Choose a secret word'));
+  secret=walk(main).find(n=>n.attrs['aria-label']==='Secret word');secret.value='apple';click('Hide word & pass phone');a(find('Player 1 • Your turn'));
+  for(const l of 'BCDFGH')walk(main).find(n=>n.tagName==='button'&&n.textContent===l).onclick();
+  a(find('Player 2 wins!'));a(find('2 wins'));console.log('PASS custom Hangman: masked input, validation, hidden word, saved game, win/loss, alternating roles');
+ }
  console.log('PASS UI and saved match',game);
 }
