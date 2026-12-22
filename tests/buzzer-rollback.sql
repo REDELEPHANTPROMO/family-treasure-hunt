@@ -11,12 +11,12 @@ declare
  cfg text:='{"variant":"buzzer","category":"Mixed","difficulty":"mixed","length":2,"seconds":30,"bingoGoal":"line"}';
  v jsonb; stamp jsonb:='{"round":1,"generation":1,"idx":0}'; qid text; right_answer text; wrong_answer text; rejected boolean;
 begin
- perform public.family_session_action(a||'{"action":"profile_save","name":"Avatar test A","avatar":"AV1:1230121201"}');
- perform public.family_session_action(b||'{"action":"profile_save","name":"Avatar test B","avatar":"AV1:0100010000"}');
+ perform public.family_session_action(a||'{"action":"profile_save","name":"Avatar test A","avatar":"AV2:12301212015"}');
+ perform public.family_session_action(b||'{"action":"profile_save","name":"Avatar test B","avatar":"AV2:01000100000"}');
  perform public.family_session_action(a||jsonb_build_object('action','create_lobby','invite',cfg,'limit',2));
  perform public.family_session_action(a||'{"action":"lobby_join"}');
  v:=public.family_session_action(b||'{"action":"lobby_join"}');
- if v->'players'->'1'->>'avatar'<>'AV1:1230121201' then raise exception 'Avatar did not cross devices'; end if;
+ if v->'players'->'1'->>'avatar'<>'AV2:12301212015' then raise exception 'Avatar did not cross devices'; end if;
  perform public.family_session_action(a||jsonb_build_object('action','lobby_lock','invite',cfg,'names',v->'names'));
  perform public.family_session_action(a||'{"action":"ready"}');
  perform public.family_session_action(b||'{"action":"ready"}');
