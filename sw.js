@@ -1,11 +1,11 @@
 'use strict';
 // A complete, versioned app shell: a new worker only becomes active after all
 // assets have downloaded and the previous version's tabs have closed.
-const CACHE='sharpe-hunt-v3.11';
-const FILES=['./','./index.html','./style.css?v=18','./app.js?v=26','./puzzles.js?v=3','./qr.js','./avatar.js?v=6','./sounds.js?v=1','./celebrate.js?v=2','./live.js?v=12','./install.js?v=2','./manifest.webmanifest?v=3','./family-games-puzzle-192.png','./family-games-puzzle-512.png','./classic.html','./classic.css?v=5','./classic-engine.js?v=3','./classic.js?v=6','./speed.html','./bots.js?v=2','./speed.js?v=8','./quiz.html','./quiz.css?v=4','./quiz-bank.js?v=3','./quiz.js?v=12'];
+const CACHE='sharpe-hunt-v3.12';
+const FILES=['./','./index.html','./style.css?v=18','./app.js?v=27','./puzzles.js?v=3','./qr.js','./avatar.js?v=6','./sounds.js?v=1','./celebrate.js?v=2','./live.js?v=12','./install.js?v=2','./manifest.webmanifest?v=3','./family-games-puzzle-192.png','./family-games-puzzle-512.png','./classic.html','./classic.css?v=5','./classic-engine.js?v=3','./classic.js?v=6','./speed.html','./bots.js?v=2','./speed.js?v=8','./quiz.html','./quiz.css?v=4','./quiz-bank.js?v=3','./quiz.js?v=12','./photo-hunt.html','./photo-hunt.css?v=1','./photo-hunt.js?v=1'];
 const absolute=p=>new URL(p,self.registration.scope).href;
 const assets=new Set(FILES.map(absolute));
-const pages=new Set(['./','./index.html','./quiz.html','./speed.html','./classic.html'].map(absolute));
+const pages=new Set(['./','./index.html','./quiz.html','./speed.html','./classic.html','./photo-hunt.html'].map(absolute));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  await cache.addAll(FILES.map(p=>new Request(absolute(p),{cache:'reload'})));
