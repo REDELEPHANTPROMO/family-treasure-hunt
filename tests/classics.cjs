@@ -18,3 +18,5 @@ s=E.chess();for(let i=0;i<2;i++){move(62,45);move(6,21);move(45,62);move(21,6)}a
 s=E.hangman('APPLE');for(const c of 'APLE')a(E.letter(s,c));a.equal(s.winner,1);a(!E.letter(s,'Q'));
 s=E.hangman('APPLE');for(const c of 'BCDFGH')a(E.letter(s,c));a.equal(s.winner,2);
 console.log('PASS: line wins/draws, box extra turns, compulsory chained draughts captures and kings, chess legal moves/checkmate/castling/en passant/promotion/repetition, hangman');
+
+for(const goal of [4,5,6]){let t=E.grid('four',3,goal);for(let j=0;j<goal;j++){a(E.gridMove(t,0));if(j<goal-1)a(E.gridMove(t,1))}a.equal(t.winner,1);a.equal(t.winning.length,goal);a.equal(t.w,goal+3)}for(const n of [3,4,5,6]){let t=E.grid('three',n,n);for(let j=0;j<n;j++){a(E.gridMove(t,j));if(j<n-1)a(E.gridMove(t,n+j))}a.equal(t.winner,1);a.equal(t.winning.length,n)}for(const n of [2,3,4,5,6]){let t=E.squares(n);for(let i=0;i<t.h.length;i++)a(E.squareMove(t,'h',i));for(let i=0;i<t.v.length;i++)a(E.squareMove(t,'v',i));a.notEqual(t.winner,null);a(t.boxes.every(Boolean))}console.log('PASS: configurable grid and box sizes, 4/5/6-in-row wins');
