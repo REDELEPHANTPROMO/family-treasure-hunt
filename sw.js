@@ -1,8 +1,8 @@
 'use strict';
 // A complete, versioned app shell: a new worker only becomes active after all
 // assets have downloaded and the previous version's tabs have closed.
-const CACHE='sharpe-hunt-v3.8';
-const FILES=['./','./index.html','./style.css?v=17','./app.js?v=24','./puzzles.js?v=3','./qr.js','./avatar.js?v=6','./sounds.js?v=1','./celebrate.js?v=2','./live.js?v=11','./install.js?v=2','./manifest.webmanifest','./icon-192.png','./icon-512.png','./classic.html','./classic.css?v=5','./classic-engine.js?v=3','./classic.js?v=6','./speed.html','./bots.js?v=2','./speed.js?v=8','./quiz.html','./quiz.css?v=3','./quiz-bank.js?v=3','./quiz.js?v=11'];
+const CACHE='sharpe-hunt-v3.9';
+const FILES=['./','./index.html','./style.css?v=18','./app.js?v=25','./puzzles.js?v=3','./qr.js','./avatar.js?v=6','./sounds.js?v=1','./celebrate.js?v=2','./live.js?v=12','./install.js?v=2','./manifest.webmanifest?v=2','./family-puzzle-192.png','./family-puzzle-512.png','./classic.html','./classic.css?v=5','./classic-engine.js?v=3','./classic.js?v=6','./speed.html','./bots.js?v=2','./speed.js?v=8','./quiz.html','./quiz.css?v=3','./quiz-bank.js?v=3','./quiz.js?v=11'];
 const absolute=p=>new URL(p,self.registration.scope).href;
 const assets=new Set(FILES.map(absolute));
 const pages=new Set(['./','./index.html','./quiz.html','./speed.html','./classic.html'].map(absolute));
@@ -37,5 +37,6 @@ self.addEventListener('fetch',event=>{
   catch{return new Response('This app file is not available offline. Connect once to finish downloading the game.',{status:503})}
  })());
 });
+
 
 

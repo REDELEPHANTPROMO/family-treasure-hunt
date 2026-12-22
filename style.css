@@ -125,3 +125,13 @@ button:focus-visible{outline:3px solid #d9ab57;outline-offset:3px}
 .accessory-field{grid-column:1/-1;font-size:13px;display:grid;gap:8px}.accessory-options{display:flex;flex-wrap:wrap;gap:8px}.accessory-toggle{border:1px solid #bbc4cb;border-radius:8px;background:#fff;color:#263142;padding:10px 16px;min-height:44px;font-size:14px;font-weight:700}.accessory-toggle[aria-pressed="true"]{background:#173b30;color:#fff;border-color:#173b30}.accessory-toggle[aria-pressed="true"]::before{content:"✓ ";}.accessory-toggle:focus-visible{outline:3px solid #165ea6;outline-offset:2px}
 
 .mode-actions{display:grid;gap:8px;grid-column:1/-1;grid-row:2}.mode-card .mode-actions .mode-btn{grid-row:auto}.speed-layout>a.mode-btn{display:block;text-align:center;padding:14px 12px;background:#e9eefb;color:#223f67;border:1px solid #b8c7e2;border-radius:12px;text-decoration:none;font-weight:800}
+
+
+/* Player name stays collapsed while editing an avatar. */
+.profile-dialog .avatar-name-row{display:flex;align-items:center;gap:8px;margin:8px 0;padding:8px;background:#f1f4fa;border-radius:10px}
+.profile-dialog .avatar-name-row strong{flex:1;min-width:0;overflow-wrap:anywhere}
+.profile-dialog .avatar-name-row button{margin:0;width:auto;min-height:38px;font-size:13px;padding:8px 10px}
+.profile-dialog .avatar-name-edit{display:grid;gap:6px;margin:5px 0 12px}
+.profile-dialog [hidden]{display:none!important}
+.profile-dialog h2:focus{outline:none}
+#familyBrand{overflow-wrap:anywhere;display:inline-block;max-width:min(60vw,420px)}
