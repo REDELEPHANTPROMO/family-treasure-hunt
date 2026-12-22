@@ -118,3 +118,16 @@ body:has(#classicApp){background:radial-gradient(ellipse at 20% 0%,#e4d9ff 0,tra
 .classic-dots .new-edge::after{animation:edge-draw .26s ease-out both;transform-origin:left center}.classic-dots .edge-v.new-edge::after{transform-origin:center top;animation-name:edge-draw-vertical}
 @keyframes edge-draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes edge-draw-vertical{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .classic-mystery .eliminated-motion{animation:eliminate .28s ease-out both}@keyframes eliminate{from{opacity:1;transform:scale(1)}to{opacity:.4;transform:scale(.97)}}
+/* Keep play surfaces above the fold and map each player to their piece. */
+body:has(#classicApp) .mast .quiz-back{color:#fff;text-decoration:none;padding:8px 13px;border:1px solid #ffffff70;border-radius:9px;font-weight:700;font-size:13px}
+body:has(#classicApp) .profile-bar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px;padding:6px 9px;max-width:650px;margin:8px auto 0}
+body:has(#classicApp) .profile-bar .full{width:auto;min-width:0;padding:7px 12px;font-size:12px;min-height:34px}
+body:has(#classicApp) .profile-bar .profile-who{min-width:0;gap:5px}
+body:has(#classicApp) .profile-bar .profile-who strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+body:has(#classicApp) .profile-bar .player-avatar{width:32px;height:32px}
+body:has(#classicApp) .profile-bar .sound-toggle{margin:0;min-width:0;padding:7px 10px;font-size:12px}
+.classic-score>div .piece-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:var(--deep);margin-top:3px}
+.piece-badge::before{content:'';display:block;border-radius:50%;width:10px;height:10px;background:var(--p1);border:1px solid #0002}
+.classic-score>div:nth-child(2) .piece-badge::before{background:var(--p2)}
+@media(max-width:650px){body:has(#classicApp) .profile-bar{margin:6px 12px 0}#classicApp{padding-top:9px}.classic-hero{padding:10px 12px;min-height:60px}.classic-emblem{width:42px;height:42px;font-size:26px}.classic-score>div{min-height:62px;padding:5px}.classic-score svg{width:38px;height:53px}.classic-panel{gap:9px}.classic-status{padding:8px;font-size:14px}.hang-scene{zoom:.85}.classic-letters button{min-height:39px;padding:7px 0}.hang-lives{font-size:20px}}
+@media(max-width:350px){body:has(#classicApp) .profile-bar .profile-who strong{display:none}.classic-hero h1{font-size:22px}}
