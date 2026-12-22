@@ -44,8 +44,19 @@ window.FamilyAvatar=(()=>{
  function editor(initial,onChange){
   let a=decode(initial);const root=document.createElement('section');root.className='character-editor';const preview=document.createElement('div');preview.className='character-preview';const grid=document.createElement('div');grid.className='character-controls';
   const refresh=(pose='wave')=>{preview.replaceChildren(node(encode(a),pose));onChange(encode(a))};
-  const selects=fields.map(([label,options],i)=>{const l=document.createElement('label');l.textContent=label;const sel=document.createElement('select');options.forEach((v,j)=>{const o=new Option(v.startsWith('#')?['Colour 1','Colour 2','Colour 3','Colour 4','Colour 5','Colour 6','Colour 7'][j]:v,String(j));if(v.startsWith('#')){o.style.background=v;o.style.color='#fff'}sel.add(o)});sel.value=a[i];sel.onchange=()=>{a[i]=Number(sel.value);refresh()};l.append(sel);grid.append(l);return sel});
-  const random=document.createElement('button');random.type='button';random.className='secondary';random.textContent='Randomise character';random.onclick=()=>{a=fields.map(f=>Math.floor(Math.random()*f[1].length));selects.forEach((s,i)=>s.value=a[i]);refresh('jump')};
+  const names={0:['Light peach','Peach','Warm tan','Medium brown','Deep brown','Dark brown'],2:['Black','Dark brown','Light brown','Blonde','Ginger','Grey','Purple'],3:['Dark brown','Blue','Green','Hazel'],7:['Blue','Pink','Purple','Teal','Gold','Charcoal','Cream'],8:['Navy','Grey','Dark teal','Tan','Black']};
+  const controls=fields.map(([label,options],i)=>{
+   if(names[i]){
+    const group=document.createElement('div');group.className='colour-field';group.setAttribute('role','group');group.setAttribute('aria-label',label);
+    const heading=document.createElement('strong');heading.textContent=label;const selected=document.createElement('span');selected.className='colour-name';
+    const palette=document.createElement('div');palette.className='colour-palette';
+    const buttons=options.map((colour,j)=>{const b=document.createElement('button');b.type='button';b.className='colour-swatch';b.style.backgroundColor=colour;b.title=names[i][j];b.setAttribute('aria-label',label+': '+names[i][j]);b.onclick=()=>{a[i]=j;update();refresh()};palette.append(b);return b});
+    function update(){selected.textContent=names[i][a[i]];buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===a[i])))}
+    group.append(heading,selected,palette);grid.append(group);update();return update;
+   }
+   const l=document.createElement('label');l.textContent=label;const sel=document.createElement('select');options.forEach((v,j)=>sel.add(new Option(v,String(j))));sel.value=a[i];sel.onchange=()=>{a[i]=Number(sel.value);refresh()};l.append(sel);grid.append(l);return ()=>{sel.value=a[i]};
+  });
+  const random=document.createElement('button');random.type='button';random.className='secondary';random.textContent='Randomise character';random.onclick=()=>{a=fields.map(f=>Math.floor(Math.random()*f[1].length));controls.forEach(update=>update());refresh('jump')};
   const demo=document.createElement('button');demo.type='button';demo.className='secondary';demo.textContent='Try walking animation';demo.onclick=()=>refresh('walk');root.append(preview,grid,random,demo);refresh();return root;
  }
  return {valid,node,editor,guest,saveGuest,defaultCode};
