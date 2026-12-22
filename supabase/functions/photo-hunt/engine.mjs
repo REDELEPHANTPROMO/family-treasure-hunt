@@ -1,13 +1,15 @@
 /* Photo Hunt: server-authoritative, transport-independent game rules. */
-export const LIMITS={players:8,photos:12,hints:3,attempts:3,photoBytes:95000,uploads:24};
+export const LIMITS={players:10,photos:12,hints:3,attempts:3,photoBytes:95000,uploads:24};
 export const fail=(message,status=400)=>{const e=new Error(message);e.status=status;throw e};
 const required=(condition,message,status=400)=>{if(!condition)fail(message,status)};
 const str=(v,max)=>String(v??'').trim().slice(0,max);
 const integer=(v,min,max,label)=>{required(Number.isInteger(v)&&v>=min&&v<=max,'Invalid '+label);return v};
+const avatar=v=>typeof v==='string'&&/^AV(?:1:[0-9]{10}|2:[0-9]{11}|3:[0-9]{12}|4:[0-9a-z]{12})$/.test(v)?v:null;
+const bankId=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v)?v:null;
 const shuffle=(a,random)=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
 export function newRoom(host,settings={}){
  const mode=settings.mode==='round'?'round':'race';
- return {host,phase:'lobby',mode,title:str(settings.title,60)||'Mystery Photo Hunt',minutes:integer(settings.minutes??0,0,90,'time limit'),base:integer(settings.base??10,1,30,'points'),hintCost:integer(settings.hintCost??2,1,10,'hint cost'),wrongCost:integer(settings.wrongCost??1,0,5,'wrong answer cost'),bonus:integer(settings.bonus??2,0,10,'first finder bonus'),clues:[],players:[],round:0,deadline:null,remaining:null,notice:'',uploads:0,ops:{}};
+ return {host,phase:'lobby',mode,playerLimit:integer(settings.playerLimit??10,1,10,'player limit'),approval:settings.approval==='auto'?'auto':'manual',title:str(settings.title,60)||'Mystery Photo Hunt',minutes:integer(settings.minutes??0,0,90,'time limit'),base:integer(settings.base??10,1,30,'points'),hintCost:integer(settings.hintCost??2,1,10,'hint cost'),wrongCost:integer(settings.wrongCost??1,0,5,'wrong answer cost'),bonus:integer(settings.bonus??2,0,10,'first finder bonus'),clues:[],players:[],round:0,deadline:null,remaining:null,notice:'',uploads:0,ops:{}};
 }
 export function phase(s,now=Date.now()){return s.phase==='active'&&s.deadline!==null&&now>=s.deadline?'review':s.phase}
 const entry=()=>({revealed:0,wrong:0,attempts:0,status:'searching',pending:null,foundAt:null});
@@ -18,13 +20,13 @@ function current(s,p){
  if(s.mode==='round')return s.clues[s.round]?.id;
  return p.order.find(id=>!['found','skipped'].includes(p.entries[id]?.status));
 }
-function pendingRows(s){return s.players.flatMap(p=>Object.entries(p.entries).filter(([,e])=>e.status==='pending').map(([id,e])=>({playerId:p.id,name:p.name,clueId:id,...e.pending}))).sort((a,b)=>a.at-b.at||a.playerId.localeCompare(b.playerId))}
+function pendingRows(s){return s.players.flatMap(p=>Object.entries(p.entries).filter(([,e])=>e.status==='pending').map(([id,e])=>({playerId:p.id,name:p.name,avatar:p.avatar||null,clueId:id,...e.pending}))).sort((a,b)=>a.at-b.at||a.playerId.localeCompare(b.playerId))}
 function approvedFirst(s,id){return s.players.filter(p=>p.entries[id]?.status==='found').sort((a,b)=>a.entries[id].foundAt-b.entries[id].foundAt||a.id.localeCompare(b.id))[0]?.id}
 function tally(s,p){let points=0,found=0,done=0;for(const [id,e] of Object.entries(p.entries)){
  points-=e.revealed*s.hintCost+e.wrong*s.wrongCost;
- if(e.status==='found'){found++;points+=s.base+(s.mode==='round'&&approvedFirst(s,id)===p.id?s.bonus:0)}
+ if(e.status==='found'){found++;points+=s.base+(s.mode==='round'&&s.players.length>1&&approvedFirst(s,id)===p.id?s.bonus:0)}
  if(['found','skipped'].includes(e.status))done++;
- }return {id:p.id,name:p.name,points,found,done,total:s.clues.length}}
+ }return {id:p.id,name:p.name,avatar:p.avatar||null,points,found,done,total:s.clues.length}}
 export function scoreboard(s){return s.players.map(p=>tally(s,p)).sort((a,b)=>b.points-a.points||b.found-a.found||a.name.localeCompare(b.name))}
 export function canImage(s,actor,id){
  if(s.host===actor)return s.clues.some(c=>c.image===id)||pendingRows(s).some(p=>p.image===id);
@@ -32,8 +34,8 @@ export function canImage(s,actor,id){
 }
 export function view(s,actor,now=Date.now()){
  const isHost=s.host===actor,p=lookup(s,actor);required(isHost||p,'Join this game first',403);
- const effective=phase(s,now),base={role:isHost?'host':'player',phase:effective,mode:s.mode,title:s.title,minutes:s.minutes,base:s.base,hintCost:s.hintCost,wrongCost:s.wrongCost,bonus:s.bonus,round:s.round,total:s.clues.length,deadline:effective==='active'?s.deadline:null,remaining:effective==='paused'?s.remaining:null,now,notice:s.notice,scoreboard:scoreboard(s)};
- if(isHost)return {...base,clues:s.clues,players:s.players.map(x=>({id:x.id,name:x.name})),pending:pendingRows(s),roundReady:s.players.every(p=>['found','skipped'].includes(p.entries[s.clues[s.round]?.id]?.status))};
+ const effective=phase(s,now),base={role:isHost?'host':'player',phase:effective,mode:s.mode,playerLimit:s.playerLimit??10,approval:s.approval||'manual',title:s.title,minutes:s.minutes,base:s.base,hintCost:s.hintCost,wrongCost:s.wrongCost,bonus:s.bonus,round:s.round,total:s.clues.length,deadline:effective==='active'?s.deadline:null,remaining:effective==='paused'?s.remaining:null,now,notice:s.notice,scoreboard:scoreboard(s)};
+ if(isHost)return {...base,clues:s.clues,players:s.players.map(x=>({id:x.id,name:x.name,avatar:x.avatar||null})),pending:pendingRows(s),roundReady:s.players.every(p=>['found','skipped'].includes(p.entries[s.clues[s.round]?.id]?.status))};
  const id=current(s,p),c=s.clues.find(x=>x.id===id),e=c&&p.entries[id];
  return {...base,me:tally(s,p),lastDecision:p.lastDecision||null,clue:c&&e&&effective!=='lobby'&&effective!=='finished'?{id:c.id,image:c.image,number:s.mode==='round'?s.round+1:p.order.indexOf(id)+1,hints:c.hints.slice(0,e.revealed),hintCount:c.hints.length,status:e.status,wrong:e.wrong,attempts:e.attempts}:null};
 }
@@ -45,24 +47,30 @@ export function mutate(original,actor,action,p={},ctx={}){
  const lobby=()=>required(ph==='lobby','Setup is closed',409);
  if(action==='join'){
   if(player||host)return s;
-  lobby();required(s.players.length<LIMITS.players,'This game is full',409);
+  lobby();required(s.players.length<(s.playerLimit??LIMITS.players),'This game is full',409);
   const name=str(p.name,35);required(name,'Enter a player or team name');
   required(!s.players.some(x=>x.name.toLowerCase()===name.toLowerCase()),'That name is already taken',409);
   required(typeof ctx.id==='function','No player identifier',500);
-  s.players.push({actor,id:ctx.id(),name,order:[],entries:{}});return s;
+  s.players.push({actor,id:ctx.id(),name,avatar:avatar(p.avatar),order:[],entries:{}});return s;
  }
  required(host||player,'Join this game first',403);
  if(action==='add'){
   hostOnly(s,actor);lobby();required(s.clues.length<LIMITS.photos,'Maximum 12 photographs');
   required(s.uploads<LIMITS.uploads,'Photo upload limit reached');required(ctx.imageId,'Missing photograph');
   const hints=Array.isArray(p.hints)?p.hints.slice(0,3).map(h=>str(h,180)).filter(Boolean):[];
-  s.clues.push({id:ctx.id(),image:ctx.imageId,hints});s.uploads++;
+  const bank=bankId(p.bankId);required(!bank||!s.clues.some(c=>c.bankId===bank),'That saved photo is already in this game',409);s.clues.push({id:ctx.id(),image:ctx.imageId,hints,bankId:bank});s.uploads++;
  }else if(action==='remove'){
   hostOnly(s,actor);lobby();required(s.clues.some(c=>c.id===p.clue),'Photograph not found');s.clues=s.clues.filter(c=>c.id!==p.clue);
+ }else if(action==='limit'){
+  hostOnly(s,actor);lobby();const limit=integer(p.playerLimit,1,10,'player limit');required(limit>=s.players.length,'More players have already joined');s.playerLimit=limit;
+ }else if(action==='approval'){
+  hostOnly(s,actor);lobby();s.approval=p.approval==='auto'?'auto':'manual';
+ }else if(action==='avatar'){
+  const x=playerOnly(s,actor);x.avatar=avatar(p.avatar);
  }else if(action==='kick'){
   hostOnly(s,actor);lobby();s.players=s.players.filter(x=>x.id!==p.player);
  }else if(action==='start'){
-  hostOnly(s,actor);lobby();required(s.clues.length>=2,'Add at least two photographs');required(s.players.length>=2,'At least two players or teams must join');
+  hostOnly(s,actor);lobby();required(s.clues.length>=1,'Add at least one photograph');required(s.players.length>=1,'At least one player or team must join');
   s.players.forEach(x=>{x.order=s.mode==='race'?shuffle(s.clues.map(c=>c.id),random):s.clues.map(c=>c.id);x.entries=Object.fromEntries(x.order.map(id=>[id,entry()]))});
   s.phase='active';s.round=0;s.deadline=s.minutes?now+s.minutes*60000:null;
  }else if(action==='pause'){
