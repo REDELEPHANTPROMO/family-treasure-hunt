@@ -47,6 +47,7 @@ export function mutate(original,actor,action,p={},ctx={}){
  const lobby=()=>required(ph==='lobby','Setup is closed',409);
  if(action==='join'){
   if(player||host)return s;
+  required(s.clues.length>0,'The Quizmaster is still preparing photographs. Try the invitation again shortly.',409);
   required(['lobby','active','paused'].includes(ph),'This game has ended or is reviewing final results',409);required(s.players.length<LIMITS.players,'This game is full (10 players or teams)',409);
   const name=str(p.name,35);required(name,'Enter a player or team name');
   required(!s.players.some(x=>x.name.toLowerCase()===name.toLowerCase()),'That name is already taken',409);
