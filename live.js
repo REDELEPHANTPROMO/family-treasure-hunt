@@ -2,7 +2,7 @@
 window.FamilyLive=(()=>{
  const kind=location.pathname.endsWith('speed.html')?'speed':location.pathname.endsWith('quiz.html')?'quiz':'hunt';
  const pageMode=kind==='speed'?new URL(location.href).searchParams.get('mode'):null;
- const key='family-live-v1-'+kind+(['buzzer','gamble','survival','bingo'].includes(pageMode)?'-'+pageMode:''), profileKey='family-profile-v1', endpoint='https://sadaljxewvsiryxqhkdf.supabase.co/functions/v1/family-session';
+ const key='family-live-v1-'+kind+(['practice','buzzer','gamble','survival','bingo'].includes(pageMode)?'-'+pageMode:''), profileKey='family-profile-v1', endpoint='https://sadaljxewvsiryxqhkdf.supabase.co/functions/v1/family-session';
  const random=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>v.toString(16).padStart(2,'0')).join('');
  let archiving=false;const greeted=new Set();
  let suspended=false;let session=null,profile=null,adapter=null,remote=null,busy=false,status='',lastSend='',newest='',panel=null,profileBar=null,dialog=null,queue=Promise.resolve(),picked='',profileResolver=null;
