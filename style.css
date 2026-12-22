@@ -118,3 +118,6 @@ button:focus-visible{outline:3px solid #d9ab57;outline-offset:3px}
 .speed-buzz{background:linear-gradient(#ff6773 0%,#db263a 26%,#ba1931 100%);border:4px solid #ffafb6;border-radius:42px;box-shadow:0 8px 0 #7c1327,0 12px 20px #42122245;text-shadow:0 2px 2px #801227;font-size:clamp(34px,9vw,48px);min-height:112px;letter-spacing:2px}
 .profile-bar{flex-wrap:wrap}.sound-toggle{margin-left:auto;min-height:34px!important}
 @media(prefers-reduced-motion:reduce){.family-character *{animation:none!important}}
+
+/* Accessible, touch-friendly avatar colour palettes */
+.colour-field{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px}.colour-name{color:#4a5763;margin-left:auto;font-weight:600}.colour-palette{width:100%;display:flex;flex-wrap:wrap;gap:6px}.colour-swatch{width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #85919e;position:relative}.colour-swatch[aria-pressed="true"]{box-shadow:0 0 0 3px #173b30}.colour-swatch:focus-visible{outline:3px solid #165ea6;outline-offset:3px}
