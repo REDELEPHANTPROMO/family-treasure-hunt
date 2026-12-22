@@ -5,7 +5,7 @@ const source=f=>fs.readFileSync(f,'utf8');
  // Exercise actual service worker with simulated CacheStorage and network.
  const data=new Map(),handlers={},scope='https://example.test/family/';
  const cache={async addAll(reqs){for(const r of reqs){assert.equal(r.cache,'reload');const p=new URL(r.url).pathname.split('/').pop();assert.ok(!p||fs.existsSync(p),p);data.set(r.url,new Response(p||'home'))}},async match(url){return data.get(url)?.clone()},async put(url,res){data.set(url,res)}};
- const caches={async open(){return cache},async keys(){return ['sharpe-hunt-v3.0','sharpe-hunt-v3.1','other-app']},async delete(key){assert.equal(key,'sharpe-hunt-v3.0')}};
+ const caches={async open(){return cache},async keys(){return ['sharpe-hunt-v3.0','sharpe-hunt-v3.1','other-app']},async delete(key){assert.ok(['sharpe-hunt-v3.0','sharpe-hunt-v3.1'].includes(key))}};
  const self={registration:{scope},location:new URL(scope),clients:{async claim(){}},addEventListener(n,fn){handlers[n]=fn}};
  let fetches=0;
  vm.runInNewContext(source('sw.js'),{self,caches,Request,Response,URL,fetch:async()=>{fetches++;throw Error('offline')}});
@@ -14,7 +14,7 @@ const source=f=>fs.readFileSync(f,'utf8');
  let result;handlers.message({data:'offline-status',ports:[{postMessage(r){result=r}}],waitUntil(p){this.promise=p}});await new Promise(r=>setImmediate(r));assert.equal(result.ready,true);
  async function get(path,mode='navigate',method='GET'){let response;handlers.fetch({request:{method,url:new URL(path,scope).href,mode},respondWith(p){response=p}});return response&&await response}
  for(const path of ['?menu=1','quiz.html?quiz=token','speed.html?mode=gamble','speed.html?mode=bingo','speed.html?mode=survival'])assert.equal((await get(path)).status,200);
- for(const path of ['quiz-bank.js?v=3','celebrate.js?v=1','live.js?v=8','quiz.js?v=10'])assert.equal((await get(path,'cors')).status,200);
+ for(const path of ['quiz-bank.js?v=3','avatar.js?v=1','sounds.js?v=1','celebrate.js?v=2','live.js?v=9','quiz.js?v=11','speed.js?v=5'])assert.equal((await get(path,'cors')).status,200);
  assert.equal(await get('missing.html'),undefined);assert.equal(await get('https://x.supabase.co/functions/v1/family-session','cors','POST'),undefined);assert.equal(fetches,0);
  // Execute real question engine (DOM portion skipped by absent quizApp).
  const ctx={window:{},document:{getElementById:()=>null},TextEncoder,TextDecoder,btoa,atob};vm.createContext(ctx);
@@ -49,3 +49,4 @@ const source=f=>fs.readFileSync(f,'utf8');
  assert.deepEqual(read('family-profile-pending').map(x=>x.gameId),['other']);assert(calls.every(c=>c.token===token));
  console.log('PASS: cache install and offline requests, versioned assets, unique question selection and recycle boundary, offline queue, retry with stable event, merge and profile isolation.');
 })().catch(e=>{console.error(e);process.exitCode=1});
+
