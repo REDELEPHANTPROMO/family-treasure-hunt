@@ -95,3 +95,26 @@ button:focus-visible{outline:3px solid #d9ab57;outline-offset:3px}
 .victory-card{position:relative;overflow:hidden;text-align:center;isolation:isolate;padding:24px 16px 19px;margin:0 0 15px;border:2px solid #c09336;border-radius:20px;background:radial-gradient(circle at 50% 5%,#fff6d2,#f6dfa0 54%,#eac377);color:#583b0e;box-shadow:0 5px 18px #a67a3228;overflow-wrap:anywhere}
 .victory-card::before,.victory-card::after{position:absolute;top:17px;z-index:-1;color:#b98627;content:'✦ ✧ ✦';font-size:23px;letter-spacing:5px}.victory-card::before{left:10px;transform:rotate(-16deg)}.victory-card::after{right:10px;transform:rotate(16deg)}
 .victory-trophy{font-size:80px;line-height:1.15;filter:drop-shadow(0 5px 6px #a1793380);margin:0 auto 5px}.victory-kicker{font-size:12px;letter-spacing:2px;font-weight:850;margin:8px 0 5px;color:#684a15}.victory-card h2{font-size:clamp(26px,6vw,39px);margin:0 0 5px;color:#48310e}.victory-name{display:block;font-size:clamp(25px,5vw,35px);line-height:1.2;font-weight:900}.victory-points{font-size:18px;font-weight:800;margin:6px 0 12px}.victory-replay{min-height:36px;padding:6px 12px;border:1px solid #936a23;background:#fff7df;color:#654717;font-size:13px}.victory-row{background:#fff1c7;font-weight:800}.victory-fresh .victory-trophy{animation:trophy-pop .75s cubic-bezier(.25,.9,.3,1.35) both}.victory-fresh::before,.victory-fresh::after{animation:trophy-stars 1s ease-out both}@keyframes trophy-pop{0%{transform:scale(.35) rotate(-12deg);opacity:.2}70%{transform:scale(1.18) rotate(4deg)}100%{transform:scale(1) rotate(0);opacity:1}}@keyframes trophy-stars{0%{opacity:0;translate:0 22px}100%{opacity:1;translate:0 0}}@media(prefers-reduced-motion:reduce){.victory-fresh .victory-trophy,.victory-fresh::before,.victory-fresh::after{animation:none}}.mast .brand{min-width:0}.mast .brand b{overflow-wrap:anywhere}
+
+
+/* Shared original cartoon avatar system */
+.family-character{display:block;width:100%;height:100%;overflow:visible;max-width:100%;transform-origin:50% 100%}
+.character-avatar{border-radius:12px;background:linear-gradient(145deg,#e6f4ec,#d4e4f2);overflow:hidden}
+.character-avatar .family-character{height:100%;width:100%}
+.character-editor{display:grid;gap:12px;padding:12px;background:#f2f5f7;border:1px solid #d7e0e4;border-radius:14px}
+.character-preview{display:grid;place-items:center;background:radial-gradient(ellipse at center,#fff,#dce8f0);border-radius:12px;height:220px;overflow:hidden}
+.character-preview .family-character{width:150px;height:210px}
+.character-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.character-controls label{font-size:13px;font-weight:700}.character-controls select{width:100%;min-width:0;margin-top:4px;padding:8px;border:1px solid #abb9c3;border-radius:8px;background:#fff;color:#263142}
+.character-lineup{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px}
+.character-player{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;min-width:0;gap:4px;padding:8px;background:#e9eaf7;border-radius:12px;color:#25334a}
+.character-player svg{height:100px;width:70px}.character-player strong{max-width:100%;overflow-wrap:anywhere;font-size:12px}.character-player span{font-size:13px}.character-emoji{font-size:36px!important}
+.victory-characters{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.victory-characters svg{width:120px;height:170px;filter:drop-shadow(0 4px 8px #65471630)}
+.av-body,.av-arm,.av-leg,.av-eyes,.av-head{transform-box:fill-box}.av-body{transform-origin:50% 100%}.av-arm{transform-origin:50% 12%}.av-leg{transform-origin:50% 10%}.av-head{transform-origin:50% 80%}.av-eyes{transform-origin:center}
+.pose-idle .av-body{animation:av-breathe 3s ease-in-out infinite}.pose-idle .av-eyes{animation:av-blink 5s infinite}.pose-wave .av-arm-right{animation:av-wave .8s ease-in-out 3;transform:rotate(-135deg)}.pose-wave .av-body{animation:av-entry .7s ease-out both}
+.pose-walk .av-leg-left{animation:av-step .6s alternate infinite}.pose-walk .av-leg-right{animation:av-step .6s alternate-reverse infinite}.pose-walk .av-body{animation:av-entry 1s ease-out}
+.pose-jump .av-body,.pose-trophy .av-body,.pose-cheer .av-body{animation:av-jump .65s ease-in-out 5}.pose-cheer .av-arm-left{transform:rotate(125deg)}.pose-cheer .av-arm-right{transform:rotate(-125deg)}.pose-sad .av-head{transform:rotate(12deg)}
+@keyframes av-breathe{50%{transform:translateY(-2px)}}@keyframes av-blink{0%,45%,49%,100%{transform:scaleY(1)}47%{transform:scaleY(.1)}}@keyframes av-wave{0%,100%{transform:rotate(-125deg)}50%{transform:rotate(-160deg)}}@keyframes av-entry{from{transform:translateX(-12px);opacity:.4}to{transform:translateX(0);opacity:1}}@keyframes av-step{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}@keyframes av-jump{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+.speed-buzz{background:linear-gradient(#ff6773 0%,#db263a 26%,#ba1931 100%);border:4px solid #ffafb6;border-radius:42px;box-shadow:0 8px 0 #7c1327,0 12px 20px #42122245;text-shadow:0 2px 2px #801227;font-size:clamp(34px,9vw,48px);min-height:112px;letter-spacing:2px}
+.profile-bar{flex-wrap:wrap}.sound-toggle{margin-left:auto;min-height:34px!important}
+@media(prefers-reduced-motion:reduce){.family-character *{animation:none!important}}
