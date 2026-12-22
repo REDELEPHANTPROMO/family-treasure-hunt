@@ -14,7 +14,7 @@ const source=f=>fs.readFileSync(f,'utf8');
  let result;handlers.message({data:'offline-status',ports:[{postMessage(r){result=r}}],waitUntil(p){this.promise=p}});await new Promise(r=>setImmediate(r));assert.equal(result.ready,true);
  async function get(path,mode='navigate',method='GET'){let response;handlers.fetch({request:{method,url:new URL(path,scope).href,mode},respondWith(p){response=p}});return response&&await response}
  for(const path of ['?menu=1','quiz.html?quiz=token','speed.html?mode=practice','speed.html?mode=gamble','speed.html?mode=bingo','speed.html?mode=survival','classic.html?game=chess'])assert.equal((await get(path)).status,200);
- for(const path of ['quiz-bank.js?v=3','avatar.js?v=5','sounds.js?v=1','celebrate.js?v=2','live.js?v=11','quiz.js?v=11','bots.js?v=2','speed.js?v=8','classic.js?v=3','classic-engine.js?v=2','classic.css?v=2','app.js?v=23'])assert.equal((await get(path,'cors')).status,200);
+ for(const path of ['quiz-bank.js?v=3','avatar.js?v=5','sounds.js?v=1','celebrate.js?v=2','live.js?v=11','quiz.js?v=11','bots.js?v=2','speed.js?v=8','classic.js?v=4','classic-engine.js?v=2','classic.css?v=3','app.js?v=23'])assert.equal((await get(path,'cors')).status,200);
  assert.equal(await get('missing.html'),undefined);assert.equal(await get('https://x.supabase.co/functions/v1/family-session','cors','POST'),undefined);assert.equal(fetches,0);
  // Execute real question engine (DOM portion skipped by absent quizApp).
  const ctx={window:{},document:{getElementById:()=>null},TextEncoder,TextDecoder,btoa,atob};vm.createContext(ctx);
