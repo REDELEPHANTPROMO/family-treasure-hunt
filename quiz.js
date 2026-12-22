@@ -232,6 +232,15 @@ window.QuizEngine=QuizEngine;
   s={stage:'lobby',config,token:E.encode(config),host:true,side};remember(s.token);move('lobby')
  }
  function menu(){FamilyLive.forget();s=blank();move('home')}
+ function layoutQuiz(){
+  const playing=['play','review'].includes(s.stage),online=$('liveOnline'),profile=document.querySelector('.profile-bar');
+  root.classList.toggle('quiz-playing',playing);
+  if(!online||!profile)return;
+  // Put the quiz first during every active round, including resumed online rounds.
+  // Preserve the original lobby/results order and keep the same live DOM nodes.
+  if(playing){if(root.nextElementSibling!==online||online.nextElementSibling!==profile)root.after(online,profile)}
+  else if(profile.nextElementSibling!==online||online.nextElementSibling!==root)root.before(profile,online);
+ }
  function render(){
   window.FamilyCelebrate?.title('Family & Pub Quiz','?');
   let out='';
@@ -251,12 +260,14 @@ window.QuizEngine=QuizEngine;
    const item=s.route[s.index],q=E.byId.get(item.id),p=q.p,review=s.stage==='review';
    const controls=review?'<div class="'+(s.response.correct?'good':'hint')+'">'+(s.response.correct?'Correct!':s.response.timeout?'Time’s up!':s.response.skip?'Skipped.':'Not quite.')+' The answer is <strong>'+esc(p[2].split('|')[0])+'</strong>.</div>'+scoreFeedback(s.entries[s.entries.length-1])+button('qNext',s.index+1===c().length?'Finish round':'Next question'):
     (item.choices?'<div class="stack quiz-choices">'+item.choices.map((v,i)=>button('qChoice'+i,v,'full')).join('')+'</div>':label('qAnswer','Your answer')+input('qAnswer','','text','autocomplete="off"')+'<p class="muted">Minor spelling mistakes are accepted where possible.</p>'+button('qSubmit','Submit answer'))+msg()+'<div class="stack quiz-actions">'+(s.hint?'<div class="hint">'+esc(p[3])+'</div>':button('qHint','Reveal hint (−1 point)','ghost full'))+button('qSkip','Skip question (−1 point)','ghost full')+'</div>';
-   out='<section class="live-header"><div><small>Score</small><strong>'+score()+' pts</strong></div><div><small>Question</small><strong>'+(s.index+1)+'/'+c().length+'</strong></div><div><small>'+(c().minutes?'Time left':'Elapsed')+'</small><strong id="qClock">—</strong></div></section><div class="quiz-progress"><span style="width:'+Math.round((s.index+(review?1:0))/c().length*100)+'%"></span></div>'+panel((!review&&c().secondsPerQuestion?'<div class="quiz-question-timer" id="qQuestionTimer"><span>Time to answer</span><strong id="qQuestionClock">'+questionLeft()+'s</strong></div>':'')+'<p class="muted">'+esc(c().names[s.side])+' · '+esc(q.category)+' · '+esc(p[0])+'</p><h2 class="quiz-question">'+esc(p[1])+'</h2>'+controls+rules())+button('qQuit','End quiz','ghost full');
+   const status='<section class="live-header"><div><small>Score</small><strong>'+score()+' pts</strong></div><div><small>Question</small><strong>'+(s.index+1)+'/'+c().length+'</strong></div><div><small>'+(c().minutes?'Time left':'Elapsed')+'</small><strong id="qClock">—</strong></div></section><div class="quiz-progress"><span style="width:'+Math.round((s.index+(review?1:0))/c().length*100)+'%"></span></div>';
+   out=panel('<h2 class="quiz-question">'+esc(p[1])+'</h2><p class="muted quiz-question-meta">'+esc(c().names[s.side])+' · '+esc(q.category)+' · '+esc(p[0])+'</p>'+status+(!review&&c().secondsPerQuestion?'<div class="quiz-question-timer" id="qQuestionTimer"><span>Time to answer</span><strong id="qQuestionClock">'+questionLeft()+'s</strong></div>':'')+controls+rules())+button('qQuit','End quiz','ghost full');
   }else if(s.stage==='result'){
    const own=roundRecords().find(r=>r.side===s.side);
    out='<section class="hero center quiz-result"><div class="eyebrow">ROUND '+c().round+' COMPLETE</div><h1>'+esc(c().names[s.side])+'</h1><div class="comp-score">'+score()+' <small>points</small></div><p>'+s.entries.filter(e=>e.correct).length+' correct of '+c().length+' · '+timeText(seconds())+' ('+seconds()+' seconds)</p></section>'+panel('<h2>How your score was calculated</h2>'+breakdownTable(scoreBreakdown())+'<div class="stack quiz-actions">'+button('qResultShare','Share my score','secondary full')+'<p id="copyStatus" class="muted"></p></div>')+(FamilyLive.active()?'':single(c().mode)?panel(leaderboard()):panel(leaderboard()+(s.host?'<h3>Enter other results</h3>'+c().names.map((n,i)=>{if(i===s.side)return '';const r=roundRecords().find(x=>x.side===i);return '<fieldset class="result-entry"><legend>'+esc(n)+'</legend><div class="two"><div>'+label('qScore'+i,'Score')+input('qScore'+i,r?.points??'','number','step="1"')+'</div><div>'+label('qTime'+i,'Elapsed seconds')+input('qTime'+i,r?.seconds??'','number','min="0" step="1"')+'</div></div></fieldset>'}).join('')+button('qSaveScores','Save scores'):'<p class="muted">Send your result to the organiser for the overall leaderboard.</p>')))+panel('<h2>Review answers</h2>'+s.entries.map((e,i)=>{const p=E.byId.get(e.id).p;return '<div class="quiz-review"><strong>'+(i+1)+'. '+esc(p[1])+'</strong><small>Your answer: '+esc(e.answer||(e.timeout?'Time expired':'Skipped'))+'</small><small>Correct answer: '+esc(p[2].split('|')[0])+'</small><small>Points: '+pointText(E.points([e]))+(e.hint?' (includes hint deduction)':'')+'</small></div>'}).join(''))+panel(msg()+'<div class="stack">'+(s.host?button('qCarry','Continue to round '+(c().round+1)):button('qJoin','Join the next round'))+button('qNew','New quiz','secondary full')+(s.host?button('qResetSeries','Reset this competition’s scores','danger full'):'')+button('qMenu','Quiz menu','ghost full')+'</div>');
   }else{s=blank();return render()}
   if(s.stage==='result'&&!FamilyLive.active()&&window.FamilyCelebrate){const rows=roundRecords();if(single(c().mode)||rows.length===c().names.length){const result=window.FamilyCelebrate.rank(rows,s.side);out=window.FamilyCelebrate.markup(result,'quiz:'+c().series+':'+c().round,single(c().mode))+out}}
+  layoutQuiz();
   root.innerHTML=out+(storageError?'<p class="error">Browser storage unavailable; progress may not survive a refresh.</p>':'');
   on('qSolo',()=>makeDraft('solo'));on('qCoop',()=>makeDraft('coop'));on('qIndividual',()=>makeDraft('individual'));on('qTeam',()=>makeDraft('team'));
   on('qJoin',()=>move('join'));on('qHistory',()=>move('history'));on('qOpen',()=>joinToken($('qInvite').value||$('qSaved').value));on('qSaved',()=>{$('qInvite').value=$('qSaved').value},'change');on('qMenu',menu);on('qNew',()=>makeDraft(c().mode));
@@ -280,9 +291,10 @@ window.QuizEngine=QuizEngine;
  score(){if(s.token!==FamilyLive.remote()?.invite||!['play','review','result'].includes(s.stage))return null;return {points:score(),seconds:seconds(),done:s.stage==='result'}},
  next(v,reset){const i=E.decode(v.invite),config={...i,series:reset?'q-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10):i.series,round:reset?1:i.round+1,offsets:reset?{}:E.plan(i).next};delete config.fresh;if(FamilyLive.groupQuestions)return FamilyLive.groupQuestions(config).then(counts=>{config.fresh=E.groupPlan(config,counts);return E.encode(config)});E.plan(config);return E.encode(config)},
  leave(){s=blank();move('home')}
- });if(incoming){const url=new URL(location.href);url.searchParams.delete('quiz');historyReplace(url);joinToken(incoming)}
+ });layoutQuiz();if(incoming){const url=new URL(location.href);url.searchParams.delete('quiz');historyReplace(url);joinToken(incoming)}
  function historyReplace(url){window.history.replaceState(null,'',url.pathname+url.search+url.hash)}
  
 })();
+
 
 

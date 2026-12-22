@@ -13,3 +13,14 @@
 
 .quiz-question-timer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;background:#edf4ed;border:1px solid #bbd3bf;border-radius:12px;margin-bottom:14px;color:#173b30;font-weight:750}
 .quiz-question-timer strong{font-size:30px;font-variant-numeric:tabular-nums;line-height:1}.quiz-question-timer.urgent{background:#fceae8;color:#962f35;border-color:#e0a7a8}
+
+/* Keep questions at the top of the active quiz, with compact status below. */
+#quizApp.quiz-playing{padding-top:10px;padding-bottom:10px}
+.quiz-playing .quiz-question{margin:0 0 8px;line-height:1.25}
+.quiz-playing .quiz-question-meta{margin:0 0 10px;font-size:12px}
+.quiz-playing .live-header{position:static;padding:7px 8px;margin-bottom:6px;box-shadow:none}
+.quiz-playing .live-header>div{gap:1px}
+.quiz-playing .quiz-progress{height:5px;margin-bottom:10px}
+.quiz-playing .quiz-question-timer{padding:8px 12px;margin-bottom:10px}
+.quiz-playing .quiz-question-timer strong{font-size:23px}
+
