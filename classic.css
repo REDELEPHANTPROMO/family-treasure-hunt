@@ -1,0 +1,22 @@
+.classic-panel{max-width:620px;margin-inline:auto;display:grid;gap:14px}
+.classic-panel h1,.classic-panel h2,.classic-panel p{margin:0}
+.classic-status{text-align:center;background:#e9eaf7;padding:12px;border-radius:12px;color:#25334a;font-weight:800}
+.classic-score{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.classic-score>div{display:flex;align-items:center;gap:6px;background:#e9eaf7;border:2px solid transparent;border-radius:12px;padding:7px;color:#25334a;min-width:0}
+.classic-score>div.active{border-color:#24785a;background:#d6f2df}
+.classic-score svg{width:43px;height:61px;flex:none}.classic-score strong{overflow-wrap:anywhere}.classic-score small{display:block}
+.classic-board{display:grid;width:100%;max-width:500px;margin:auto;gap:4px;aspect-ratio:1;border-radius:12px;overflow:hidden}
+.classic-board button{min-width:0;min-height:0;padding:0;margin:0;border-radius:4px;display:grid;place-items:center;box-shadow:none;line-height:1;aspect-ratio:1;border:0}
+.classic-board button:disabled{opacity:1;cursor:default}
+.classic-board.four{background:#2753a0;aspect-ratio:7/6;padding:7px;gap:5px}
+.classic-board.four button{border-radius:50%;background:#e7efff;color:#203d75;font-size:clamp(18px,6vw,38px)}
+.classic-board.four .p1{background:#df4749;color:#fff}.classic-board.four .p2{background:#f0ca4b;color:#4c3600}
+.classic-board.three button{background:#ebeff7;color:#293d69;font-size:clamp(32px,14vw,80px)}
+.classic-board.three .p2{color:#a34a22}
+.classic-board.checker{gap:0;border:5px solid #395241}.classic-board.checker button{border-radius:0;font-size:clamp(22px,8.1vw,49px);font-family:"Arial Unicode MS","Segoe UI Symbol",serif}
+.classic-board .light{background:#f2e5c4;color:#142233}.classic-board .dark{background:#8aaf93;color:#142233}
+.classic-board .selected{outline:3px solid #ec9d22;outline-offset:-4px}.classic-board .legal{box-shadow:inset 0 0 0 4px #f1c746}.classic-board .white-piece{color:#fff;text-shadow:0 1px 2px #111,0 -1px 1px #111}
+.classic-dots{display:grid;grid-template-columns:24px repeat(var(--n),1fr 24px);grid-template-rows:24px repeat(var(--n),1fr 24px);aspect-ratio:1;max-width:440px;width:100%;margin:auto;align-items:stretch;justify-items:stretch}
+.classic-dots .dot{background:#25334a;border-radius:50%;width:12px;height:12px;place-self:center;z-index:1}.classic-dots button{background:#e2e7ed;border:0;box-shadow:none;border-radius:4px;min-height:0;padding:0;min-width:0;margin:0}.classic-dots .edge-h{margin:0 1px}.classic-dots .edge-v{margin:1px 0}.classic-dots .p1{background:#43a5df;color:#103450}.classic-dots .p2{background:#f7ba55;color:#543908}.classic-dots .box{display:grid;place-items:center;font-weight:900;border:1px dashed #d4dce1}
+.classic-letters{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.classic-letters button{padding:10px 0;min-width:0}.classic-word{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;letter-spacing:2px;font-size:clamp(18px,5vw,32px);font-weight:bold}.classic-word span{border-bottom:2px solid currentColor;min-width:20px;text-align:center}
+.classic-mystery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.classic-mystery button{display:flex;flex-direction:column;align-items:center;min-width:0;padding:7px;background:#e9eaf7;color:#25334a;box-shadow:none;font-size:12px;line-height:1.25}.classic-mystery button svg{width:45px;height:62px}.classic-mystery button small{font-size:11px}.classic-mystery .ruled-out{opacity:.38;text-decoration:line-through}.classic-clues{padding:8px 12px;background:#edf0f8;color:#25334a;border-radius:10px}.classic-clues li{margin:4px 0}.classic-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.classic-panel label{display:grid;gap:6px}
