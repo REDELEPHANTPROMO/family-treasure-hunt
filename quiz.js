@@ -197,7 +197,7 @@ window.QuizEngine=QuizEngine;
   if(s.stage!=='play')return;
   if(!skip&&!String(raw||'').trim())return error('Enter an answer first.');
   const item=s.route[s.index];if(item.choices&&!skip&&!item.choices.includes(raw))return;
-  const correct=!skip&&E.answer(item,String(raw));
+  const correct=!skip&&E.answer(item,String(raw));window.FamilySound?.play(correct?'correct':'wrong');
   s.entries.push({id:item.id,answer:skip?'':String(raw),correct,hint:!!s.hint,skip,timeout});s.response={correct,skip,timeout};move('review')
  }
  function next(){if(s.stage!=='review')return;if(s.index+1>=s.route.length||expired())return finish();s.index++;s.hint=false;s.response=null;s.questionStarted=Date.now();move('play')}
@@ -284,4 +284,5 @@ window.QuizEngine=QuizEngine;
  function historyReplace(url){window.history.replaceState(null,'',url.pathname+url.search+url.hash)}
  
 })();
+
 
