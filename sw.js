@@ -1,8 +1,8 @@
 'use strict';
 // A complete, versioned app shell: a new worker only becomes active after all
 // assets have downloaded and the previous version's tabs have closed.
-const CACHE='sharpe-hunt-v3.1';
-const FILES=['./','./index.html','./style.css?v=13','./app.js?v=19','./puzzles.js?v=3','./qr.js','./celebrate.js?v=1','./live.js?v=8','./install.js?v=2','./manifest.webmanifest','./icon-192.png','./icon-512.png','./speed.html','./speed.js?v=4','./quiz.html','./quiz.css?v=3','./quiz-bank.js?v=3','./quiz.js?v=10'];
+const CACHE='sharpe-hunt-v3.2';
+const FILES=['./','./index.html','./style.css?v=14','./app.js?v=20','./puzzles.js?v=3','./qr.js','./avatar.js?v=1','./sounds.js?v=1','./celebrate.js?v=2','./live.js?v=9','./install.js?v=2','./manifest.webmanifest','./icon-192.png','./icon-512.png','./speed.html','./speed.js?v=5','./quiz.html','./quiz.css?v=3','./quiz-bank.js?v=3','./quiz.js?v=11'];
 const absolute=p=>new URL(p,self.registration.scope).href;
 const assets=new Set(FILES.map(absolute));
 const pages=new Set(['./','./index.html','./quiz.html','./speed.html'].map(absolute));
@@ -37,3 +37,4 @@ self.addEventListener('fetch',event=>{
   catch{return new Response('This app file is not available offline. Connect once to finish downloading the game.',{status:503})}
  })());
 });
+
