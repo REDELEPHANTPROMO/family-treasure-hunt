@@ -131,3 +131,6 @@ body:has(#classicApp) .profile-bar .sound-toggle{margin:0;min-width:0;padding:7p
 .classic-score>div:nth-child(2) .piece-badge::before{background:var(--p2)}
 @media(max-width:650px){body:has(#classicApp) .profile-bar{margin:6px 12px 0}#classicApp{padding-top:9px}.classic-hero{padding:10px 12px;min-height:60px}.classic-emblem{width:42px;height:42px;font-size:26px}.classic-score>div{min-height:62px;padding:5px}.classic-score svg{width:38px;height:53px}.classic-panel{gap:9px}.classic-status{padding:8px;font-size:14px}.hang-scene{zoom:.85}.classic-letters button{min-height:39px;padding:7px 0}.hang-lives{font-size:20px}}
 @media(max-width:350px){body:has(#classicApp) .profile-bar .profile-who strong{display:none}.classic-hero h1{font-size:22px}}
+.classic-panel [hidden]{display:none!important}
+.classic-thinking{text-align:center;font-weight:800;color:var(--deep);padding:9px;background:var(--tint);border-radius:12px;animation:thinking-pulse .85s ease-in-out infinite alternate}
+@keyframes thinking-pulse{from{opacity:.65}to{opacity:1}}
