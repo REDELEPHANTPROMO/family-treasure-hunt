@@ -2,23 +2,7 @@
 const $=id=>document.getElementById(id), app=$('app'), KEY='family-hunt-v1', DEFAULT_URL='https://redelephantpromo.github.io/family-treasure-hunt/';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
-const templates={
-'Lounge':[['Behind a cushion','Where you sink into softness after a long day, look behind the comfort.'],['Under a coffee table','Where cups might rest, look below the low tabletop.'],['Beside the television','Find the screen that brings you stories without opening a book.'],['Behind a curtain','I keep the daylight out and hang in folds. Look behind me.']],
-'Kitchen':[['On the fridge','I keep your milk cool and hum quietly. Look on my outside.'],['Beside the kettle','I whistle or click when it is time for tea. Search beside me.'],['Under the table','Where meals are shared, look beneath the tabletop.'],['Inside an empty cupboard','A little door with empty shelves conceals your next clue.']],
-'Dining room':[['Under a chair','Find a seat at the table and look beneath it.'],['Under the table','Where dinner is served, look beneath the tabletop.'],['On the sideboard','I stand against the wall, a home for plates and odds and ends.']],
-'Bedroom 1':[['Under a pillow','A soft place for sleepy heads conceals a secret.'],['On the bedside table','Find the little table that waits beside the bed.'],['Behind a curtain','Find the fabric guarding the window; look behind it.']],
-'Bedroom 2':[['Under a pillow','A soft place for sleepy heads conceals a secret.'],['On the bedside table','Find the little table that waits beside the bed.'],['Behind a curtain','Find the fabric guarding the window; look behind it.']],
-'Bedroom 3':[['Under a pillow','A soft place for sleepy heads conceals a secret.'],['On the bedside table','Find the little table that waits beside the bed.'],['Behind a curtain','Find the fabric guarding the window; look behind it.']],
-'Main bathroom':[['Beside the mirror','I show you a familiar face every morning. Look beside me.'],['On a dry shelf','Look where small things can sit safely, away from the water.']],
-'Hall':[['Beside the coat rack','Outside clothes wait here when you come home. Look beside them.'],['On a shelf','Where little things rest in the passage, look on a shelf.']],
-'Landing':[['On a shelf','At the top of the stairs, seek the place where little things rest.'],['Beside a picture frame','A moment frozen in time hangs or stands nearby. Search beside it.']],
-'Study':[['Under the desk','Where work happens, look beneath the writing surface.'],['Beside the computer','The machine that connects you to the world has a secret nearby.'],['On a bookshelf','A forest of stories stands in rows. Seek a secret among them.']],
-'Utility room':[['On a clear dry shelf','Find a dry, reachable shelf where everyday household things are kept.'],['Beside an empty laundry basket','Where clothes wait for their turn to be washed, look beside the basket.'],['Beside the door frame','Look beside the doorway, away from appliances and supplies.']],
-'Boiler room':[['Outside the door','Find the doorway to the room that helps keep the house warm. Look outside it; do not enter.']],
-'Snug':[['Behind a cushion','In the cosy room, look behind the soft place to rest.'],['Under a side table','Find the small table beside a comfortable seat; look beneath it.'],['On a reachable bookshelf','Look where stories are lined up in rows.']],
-'En-suite bathroom':[['Beside the mirror','In the bathroom attached to a bedroom, look beside the familiar reflection.'],['On a dry, reachable shelf','Find a shelf away from taps and water.']]
-
-};
+const templates=window.HuntRooms;
 const themes={Christmas:['The Christmas Heist','A mischievous mystery-maker has hidden the festive treasure behind a secret four-digit lock. Follow the trail of evidence to recover it.'],Birthday:['The Birthday Mystery','The surprise has disappeared! Follow the trail to recover it.'],Easter:['The Missing Golden Egg','Track the golden egg through a trail of challenges.'],Halloween:['The Haunted House Mystery','A mysterious visitor has hidden the treasure. Follow the clues to break the secret lock.'],General:['The Secret Treasure','A hidden treasure awaits. Follow the trail and crack its secret code.']};
 const defaultRooms=Object.keys(templates);
 const requestedRooms=['Lounge','Dining room','Kitchen','Utility room','Boiler room','Snug','En-suite bathroom','Main bathroom','Hall','Landing'];
