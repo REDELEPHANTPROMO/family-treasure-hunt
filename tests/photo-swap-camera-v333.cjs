@@ -1,0 +1,14 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const callbacks={},bank=[{id:'a',photo:'A',room:'Kitchen',hints:['First']}];let cameraClicks=0,html='';
+const input={value:'old',click(){cameraClicks++}};
+const root={get innerHTML(){return html},set innerHTML(v){html=v},querySelectorAll:()=>[],querySelector:()=>null,addEventListener(name,fn){callbacks[name]=fn}};
+const context={console,crypto:globalThis.crypto,URL,Map,Set,Date,Math,JSON,localStorage:{getItem:()=>null,setItem(){}},navigator:{onLine:true},location:{href:'https://redelephantpromo.github.io/family-treasure-hunt/photo-hunt.html'},window:{addEventListener(){}},document:{getElementById:id=>id==='clueFile'?input:root,addEventListener(){}},FamilyPhotoBank:{list:async()=>bank},setInterval(){},setTimeout(){},clearTimeout(){}};
+vm.createContext(context);let code=fs.readFileSync('photo-hunt.js','utf8').replace(/setInterval\(poll,3000\);[\s\S]*?\}\)\(\);\s*$/,'globalThis.test={render,set(v){state=v;session={code:"FE00000000"};bankReady=true;bank=[{id:"a",photo:"A",room:"Kitchen",hints:["First"]}]},captured(){draft.photo="data:image/jpeg;base64,test"},setup};})();');
+vm.runInContext(code,context);const t=context.test;
+const state={rules:2,role:'player',mode:'swap',phase:'lobby',title:'Swap',now:Date.now(),total:0,clues:[],scoreboard:[],me:{id:'a',name:'A',points:0,done:0,total:0},ready:[{id:'a',name:'A',count:0}],readyRequired:true,perPlayer:1,players:[],minutes:0};
+const click=a=>callbacks.click({target:{closest:()=>({disabled:false,dataset:{action:a}})}});
+(async()=>{t.set(state);t.render();assert(html.includes('Take photograph'));assert(html.includes('capture="environment"'));assert(!html.includes('Choose from memory bank'));assert(!html.includes('Choose room'));
+await click('takeClue');assert.equal(cameraClicks,1);assert.equal(input.value,'');
+await click('toggleSwapBank');assert(html.includes('Choose from memory bank'));assert(html.includes('First'));await click('toggleSwapBank');assert(!html.includes('Choose from memory bank'));
+t.captured();t.render();assert(html.includes('Retake photograph'));assert(html.includes('Save &amp; add photograph'));assert(html.includes('Choose room'));
+t.set({...state,total:1,clues:[{id:'c',image:'p'}],ready:[{id:'a',name:'A',count:1}]});t.render();assert(html.includes('allocation is full'));assert(!html.includes('photo-capture'));assert(!html.includes('Use saved photographs'));console.log('PASS: camera-only setup button, opt-in memory bank, conditional hints, quota and ready control')})().catch(e=>{console.error(e);process.exitCode=1});

@@ -7,3 +7,6 @@
 .photo-avatar,.photo-avatar *{animation:none!important;transition:none!important}
 .young-answers button{min-height:68px;font-size:1.35rem;font-weight:750}
 .photo-thumb-row input[type=checkbox]{width:1.3rem;height:1.3rem;min-height:0;vertical-align:middle}
+/* One prominent camera control; the browser capture input is not displayed. */
+.photo-capture{min-height:88px!important;font-size:1.35rem!important;font-weight:800;width:100%;display:block}
+.photo-camera-input{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0;pointer-events:none}
