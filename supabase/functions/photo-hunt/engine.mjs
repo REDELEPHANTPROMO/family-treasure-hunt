@@ -1,4 +1,4 @@
-import {initV2,phaseV2,viewV2,imageV2,mutateV2} from './race-v2.mjs';
+import {initV2,phaseV2,viewV2,imageV2,mutateV2,orderedHints} from './race-v2.mjs';
 import {questions} from './questions.mjs';
 /* Photo Hunt: server-authoritative, transport-independent game rules. */
 export const LIMITS={players:10,photos:12,hints:3,attempts:3,photoBytes:95000,uploads:24};
@@ -78,8 +78,8 @@ export function mutate(original,actor,action,p={},ctx={}){
  if(action==='add'){
   hostOnly(s,actor);lobby();required(s.clues.length<LIMITS.photos,'Maximum 12 photographs');
   required(s.uploads<LIMITS.uploads,'Photo upload limit reached');required(ctx.imageId,'Missing photograph');
-  let hints=Array.isArray(p.hints)?p.hints.slice(0,3).map(h=>str(h,180)).filter(Boolean):[];const room=str(p.room,80);if(s.quizVersion){required(room&&hints[0],'Choose the room and riddle');hints=[hints[0],room]}
-  const bank=bankId(p.bankId);required(!bank||!s.clues.some(c=>c.bankId===bank),'That saved photo is already in this game',409);s.clues.push({id:ctx.id(),image:ctx.imageId,hints,room:room||null,bankId:bank});s.uploads++;
+  let hints=Array.isArray(p.hints)?p.hints.slice(0,3).map(h=>str(h,180)).filter(Boolean):[];const room=str(p.room,80);if(s.quizVersion){required(room&&hints[0],'Choose the room and riddle');hints=p.hintLayout===2?orderedHints(p):[hints[0],room]}
+  const bank=bankId(p.bankId);required(!bank||!s.clues.some(c=>c.bankId===bank),'That saved photo is already in this game',409);s.clues.push({id:ctx.id(),image:ctx.imageId,hints,room:room||null,bankId:bank,hintLayout:p.hintLayout===2?2:null});s.uploads++;
  }else if(action==='remove'){
   hostOnly(s,actor);lobby();required(s.clues.some(c=>c.id===p.clue),'Photograph not found');s.clues=s.clues.filter(c=>c.id!==p.clue);
  }else if(action==='limit'){

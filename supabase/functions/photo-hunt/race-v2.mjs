@@ -2,6 +2,7 @@ import {ageQuestions} from './age-questions.mjs';
 import {questions} from './questions.mjs';
 const need=(ok,msg,status=409)=>{if(!ok){const e=Error(msg);e.status=status;throw e}};
 const clean=(v,n)=>String(v??'').trim().slice(0,n);
+export function orderedHints(p){const room=clean(p.room,80),first=clean(p.hints?.[0],180),second=clean(p.hints?.[1],180),third=clean(p.hints?.[2],180);if(p.hintLayout===2&&second&&second!==room&&third){const exact=third===room||third.startsWith(room+' · ')?third:room+' · '+third;return [first,second,exact.slice(0,180)].filter(Boolean)}return [first,room,third].filter(Boolean)}
 const shuffle=(v,r)=>{v=[...v];for(let i=v.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[v[i],v[j]]=[v[j],v[i]]}return v};
 const person=(s,a)=>s.players.find(x=>x.actor===a);
 const owns=(s,a,c)=>c.owner===a;
@@ -36,7 +37,7 @@ export function mutateV2(s,a,action,p,ctx){const now=ctx.now,r=ctx.random,host=s
  const lobby=()=>need(s.phase==='lobby','Setup is closed'),active=()=>need(s.phase==='active'&&now>=s.startedAt,'Game is not accepting answers'),hostOnly=()=>need(host,'Host only',403);
  if(action==='join'){if(x||host)return s;lobby();need(s.players.length<10,'Game is full');const name=clean(p.name,35);need(name&&!s.players.some(x=>x.name.toLowerCase()===name.toLowerCase()),'Choose a unique name');s.players.push({actor:a,id:ctx.id(),name,avatar:clean(p.avatar,25),order:[],entries:{}});return s}
  need(host||x,'Join first',403);
- if(action==='add'){lobby();need(s.mode==='swap'?x:host,'Not your setup',403);need(s.clues.length<12&&s.uploads<24,'Photo limit reached');need(s.mode!=='swap'||s.clues.filter(c=>c.owner===a).length<s.perPlayer,'Your photos are ready');need(ctx.imageId,'Missing photo');const room=clean(p.room,80),hints=[clean(p.hints?.[0],180),room,clean(p.hints?.[2],180)].filter(Boolean);need(room&&clean(p.hints?.[0],180),'Choose room and riddle');const bankId=typeof p.bankId==='string'&&/^[0-9a-f]{64}$/.test(p.bankId)?p.bankId:null;need(!bankId||!s.clues.some(c=>c.owner===a&&c.bankId===bankId),'Already added');s.clues.push({id:ctx.id(),image:ctx.imageId,owner:a,hints,room,bankId});s.uploads++;if(x)x.ready=false}
+ if(action==='add'){lobby();need(s.mode==='swap'?x:host,'Not your setup',403);need(s.clues.length<12&&s.uploads<24,'Photo limit reached');need(s.mode!=='swap'||s.clues.filter(c=>c.owner===a).length<s.perPlayer,'Your photos are ready');need(ctx.imageId,'Missing photo');const room=clean(p.room,80),hints=orderedHints(p);need(room&&clean(p.hints?.[0],180),'Choose room and riddle');const bankId=typeof p.bankId==='string'&&/^[0-9a-f]{64}$/.test(p.bankId)?p.bankId:null;need(!bankId||!s.clues.some(c=>c.owner===a&&c.bankId===bankId),'Already added');s.clues.push({id:ctx.id(),image:ctx.imageId,owner:a,hints,room,bankId,hintLayout:p.hintLayout===2?2:null});s.uploads++;if(x)x.ready=false}
  else if(action==='remove'){lobby();need(s.clues.some(c=>c.id===p.clue&&owns(s,a,c)),'Not your photo',403);s.clues=s.clues.filter(c=>c.id!==p.clue);if(x)x.ready=false}
  else if(action==='ready'){lobby();need(s.mode==='swap'&&x,'Not a swap player');need(s.clues.filter(c=>c.owner===a).length===s.perPlayer,'Add your required photographs first');x.ready=p.ready===true}
  else if(action==='approval'){hostOnly();lobby();need(['auto','manual','hybrid'].includes(p.approval),'Invalid approval');s.approval=p.approval}
