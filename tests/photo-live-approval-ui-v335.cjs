@@ -1,0 +1,13 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+let writes=0,html='';const root={get innerHTML(){return html},set innerHTML(v){html=v;writes++},querySelectorAll:()=>[],addEventListener(){},querySelector:()=>null};
+const storage={'family-photo-collections-v1':JSON.stringify({Birthday:['a'],Garden:['b']})};
+const context={console,crypto:globalThis.crypto,URL,Map,Set,Date,Math,JSON,localStorage:{getItem:k=>storage[k]||null,setItem(k,v){storage[k]=v}},navigator:{onLine:true},location:{href:'https://redelephantpromo.github.io/family-treasure-hunt/photo-hunt.html'},window:{addEventListener(){}},document:{getElementById:()=>root,addEventListener(){},querySelectorAll:()=>[]},setInterval(){},setTimeout(){},clearTimeout(){}};
+vm.createContext(context);let code=fs.readFileSync('photo-hunt.js','utf8');code=code.replace(/setInterval\(poll,3000\);[\s\S]*?\}\)\(\);\s*$/,'globalThis.test={menu,createForm,bankForm,bankPicker,folderPhotos,render,setBank(v,f){bank=v;folderFilter=f;bankReady=true},set(v){state=v;screen="room";session={code:"FE00000000"};setup.mode=v.mode;},setup};})();');vm.runInContext(code,context);
+const t=context.test;
+const state={rules:2,role:'player',mode:'race',approval:'live',phase:'active',quizMode:'family',ageGroup:'standard',title:'Hunt',now:Date.now(),startedAt:Date.now()-6000,total:1,clues:[],scoreboard:[],me:{id:'a',name:'A',points:0,done:0,total:1},ready:[],players:[],minutes:0,outstanding:1,pending:[],skipped:[],clue:{id:'c',image:'i',status:'pending',number:1,hints:[],hintCount:2}};
+t.set(state);assert(t.createForm().includes('Quizmaster approves each photo before question'));t.render();assert(html.includes('Waiting for Quizmaster approval'));assert(!html.includes('data-action="answerQuiz"'));assert(!html.includes('data-action="submit"'));
+t.set({...state,role:'host',me:null,clue:null,pending:[{id:'s',playerId:'a',clueId:'c',name:'A',image:'p',original:'i'}]});t.render();assert(html.includes('Approve player photographs'));assert(html.includes('Approve &amp; continue'));assert(html.includes('Reject −1'));
+t.set({...state,clue:{...state.clue,status:'quiz',question:{index:1,prompt:'Test question',choices:['Yes','No'],excluded:[]}}});t.render();assert(html.includes('Photo approved!'));assert(html.includes('Test question'));
+t.set({...state,clue:{...state.clue,status:'searching',wrong:1}});t.render();assert(html.includes('Photograph rejected'));assert(html.includes('Send to Quizmaster'));
+t.set({...state,mode:'swap'});assert(!t.createForm().includes('Quizmaster approves each photo before question'));
+console.log('PASS: live option only in race, waiting screen, host approve/reject controls, quiz unlock, retry feedback');
