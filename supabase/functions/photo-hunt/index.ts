@@ -89,7 +89,7 @@ Deno.serve(async req=>{
    if(written.length===1){
     // Remove evidence after adjudication, and discarded setup photographs.
     let discard;
-    if(action==='judge')discard=s.players.find((x)=>x.id===p.player)?.entries[p.clue]?.pending?.image;
+    if(action==='judge')discard=s.players.find((x)=>x.id===p.player)?.entries[p.clue]?.pending?.image||s.players.find((x)=>x.id===p.player)?.entries[p.clue]?.proof?.image;
     if(action==='remove')discard=s.clues.find((x)=>x.id===p.clue)?.image;
     if(discard)try{await db(images,'DELETE','room_code=eq.'+code+'&id=eq.'+encodeURIComponent(discard),undefined,'return=minimal')}catch{/* room expiry/deletion will purge orphan */}
     return reply(view(next,actor));

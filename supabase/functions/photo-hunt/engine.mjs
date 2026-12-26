@@ -1,3 +1,4 @@
+import {initV2,phaseV2,viewV2,imageV2,mutateV2} from './race-v2.mjs';
 import {questions} from './questions.mjs';
 /* Photo Hunt: server-authoritative, transport-independent game rules. */
 export const LIMITS={players:10,photos:12,hints:3,attempts:3,photoBytes:95000,uploads:24};
@@ -23,9 +24,9 @@ function assign(s,x,random){
 function question(s,x,id){return s.deck?.[x.questionOrder?.[x.order.indexOf(id)]]}
 export function newRoom(host,settings={}){
  const mode=settings.mode==='round'?'round':'race';
- return {host,quizVersion:settings.quizVersion===1?1:0,phase:'lobby',mode,playerLimit:LIMITS.players,approval:settings.approval==='auto'?'auto':'manual',title:str(settings.title,60)||'Mystery Photo Hunt',minutes:integer(settings.minutes??0,0,90,'time limit'),base:integer(settings.base??10,1,30,'points'),hintCost:settings.quizVersion===1?1:integer(settings.hintCost??2,1,10,'hint cost'),wrongCost:integer(settings.wrongCost??1,0,5,'wrong answer cost'),bonus:integer(settings.bonus??2,0,10,'first finder bonus'),clues:[],players:[],round:0,deadline:null,remaining:null,notice:'',uploads:0,ops:{}};
+ const room={host,quizVersion:settings.quizVersion===1?1:0,phase:'lobby',mode,playerLimit:LIMITS.players,approval:settings.approval==='auto'?'auto':'manual',title:str(settings.title,60)||'Mystery Photo Hunt',minutes:integer(settings.minutes??0,0,90,'time limit'),base:integer(settings.base??10,1,30,'points'),hintCost:settings.quizVersion===1?1:integer(settings.hintCost??2,1,10,'hint cost'),wrongCost:integer(settings.wrongCost??1,0,5,'wrong answer cost'),bonus:integer(settings.bonus??2,0,10,'first finder bonus'),clues:[],players:[],round:0,deadline:null,remaining:null,notice:'',uploads:0,ops:{}};return settings.rules===2&&settings.mode!=='round'?initV2(room,settings):room;
 }
-export function phase(s,now=Date.now()){return s.phase==='active'&&s.deadline!==null&&now>=s.deadline?'review':s.phase}
+export function phase(s,now=Date.now()){if(s.rules===2)return phaseV2(s,now);return s.phase==='active'&&s.deadline!==null&&now>=s.deadline?'review':s.phase}
 const entry=()=>({revealed:0,wrong:0,attempts:0,status:'searching',pending:null,foundAt:null});
 function lookup(s,actor){return s.players.find(p=>p.actor===actor)}
 const hostOnly=(s,actor)=>required(s.host===actor,'Quizmaster only',403);
@@ -43,10 +44,12 @@ function tally(s,p){let points=0,found=0,done=0;for(const [id,e] of Object.entri
  }return {id:p.id,name:p.name,avatar:p.avatar||null,points,found,done,total:s.clues.length}}
 export function scoreboard(s){return s.players.map(p=>tally(s,p)).sort((a,b)=>b.points-a.points||b.found-a.found||a.name.localeCompare(b.name))}
 export function canImage(s,actor,id){
+ if(s.rules===2)return imageV2(s,actor,id);
  if(s.host===actor)return s.clues.some(c=>c.image===id)||pendingRows(s).some(p=>p.image===id);
  const p=lookup(s,actor);return !!p&&s.phase!=='lobby'&&s.clues.some(c=>c.id===current(s,p)&&c.image===id);
 }
 export function view(s,actor,now=Date.now()){
+ if(s.rules===2)return viewV2(s,actor,now);
  const isHost=s.host===actor,p=lookup(s,actor);required(isHost||p,'Join this game first',403);
  const effective=phase(s,now),base={role:isHost?'host':'player',phase:effective,quizVersion:s.quizVersion||0,mode:s.mode,playerLimit:LIMITS.players,approval:s.approval||'manual',title:s.title,minutes:s.minutes,base:s.base,hintCost:s.hintCost,wrongCost:s.wrongCost,bonus:s.bonus,round:s.round,total:s.clues.length,deadline:effective==='active'?s.deadline:null,remaining:effective==='paused'?s.remaining:null,now,notice:s.notice,scoreboard:scoreboard(s)};
  if(isHost)return {...base,clues:s.clues,players:s.players.map(x=>({id:x.id,name:x.name,avatar:x.avatar||null})),pending:pendingRows(s),roundReady:s.players.length>0&&s.players.every(p=>['found','skipped'].includes(p.entries[s.clues[s.round]?.id]?.status))};
@@ -55,6 +58,7 @@ export function view(s,actor,now=Date.now()){
 }
 export function mutate(original,actor,action,p={},ctx={}){
  const now=ctx.now??Date.now(),random=ctx.random??Math.random,s=structuredClone(original);
+ if(s.rules===2)return mutateV2(s,actor,action,p,{...ctx,now,random});
  if(phase(s,now)==='review')s.phase='review';
  const ph=s.phase,host=s.host===actor,player=lookup(s,actor);
  const open=()=>required(ph==='active','The game is not accepting answers right now',409);

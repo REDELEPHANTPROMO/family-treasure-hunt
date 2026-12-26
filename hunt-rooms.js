@@ -32,3 +32,26 @@ window.HuntRoomRiddles={
  'Snug':['The cosy room with a soft place to rest.'],
  'En-suite bathroom':['Where a familiar reflection awaits, just beyond a place for sleepy heads.']
 };
+
+// Photo Hunt room riddles (the existing Treasure Hunt clues remain unchanged).
+(()=>{
+ const extra={
+ 'Lounge':['Where the sofa is waiting for company','Where evening programmes come to life','Where people relax after supper','Where cushions are rarely far away','Where the family gathers to watch a film','Where a comfortable chair invites you to sit','Where a remote control often goes missing','Where guests might be invited to sit','Where a coffee table may stand before a sofa','Where you put your feet up after a busy day'],
+ 'Kitchen':['Where tomorrow’s breakfast is prepared','Where pans and plates have their home','Where a cook measures and mixes','Where food goes from raw to cooked','Where a fridge keeps things fresh','Where a kettle makes a cup of tea possible','Where you wash the dishes','Where chopping boards earn their keep','Where delicious smells often begin','Where recipes become meals'],
+ 'Dining room':['Where the family shares a meal','Where chairs surround a table','Where dinner guests take their seats','Where placemats wait for plates','Where people pass the salt','Where a meal becomes a gathering','Where knives and forks meet','Where you might lay the table','Where conversation accompanies supper','Where a chair is pulled out for dinner'],
+ 'Bedroom':['Where dreams begin at night','Where the day ends under a blanket','Where pillows wait for sleepy heads','Where an alarm may wake you','Where a duvet keeps you warm','Where you rest after a long day','Where a bedside lamp might glow','Where pyjamas belong at bedtime','Where a mattress supports a sleeping person','Where you might make the bed each morning'],
+ 'Bathroom':['Where you brush your teeth','Where soap helps wash your hands','Where a towel dries wet hands','Where a mirror meets your morning face','Where taps supply water','Where you wash away the day','Where a toothbrush might live','Where a basin catches water','Where you freshen up before going out','Where shampoo may be kept'],
+ 'Hall':['Where visitors first arrive','Where shoes may wait by the door','Where coats are put on before leaving','Where the entrance leads inside','Where you greet someone at the door','Where a doormat catches the mud','Where outdoor clothing often waits','Where you pass on your way out','Where the front door is nearby','Where the journey through the house begins'],
+ 'Landing':['Where the stairs reach the upper floor','Where upstairs doors may meet','Where you arrive after climbing upstairs','Where the upper passage connects rooms','Where the staircase ends','Where a bannister may run alongside','Where the first floor opens out','Where you choose which upstairs room to enter','Where you pass between upstairs rooms','Where the top step is near'],
+ 'Study':['Where quiet work gets done','Where a pen and notebook may meet','Where a desk waits for its owner','Where a computer may help with work','Where books offer answers','Where concentration is welcome','Where paperwork might be sorted','Where ideas are written down','Where a chair faces a desk','Where a task can be finished in peace'],
+ 'Utility room':['Where laundry waits its turn','Where clean clothes might be folded','Where everyday household chores happen','Where washing day begins','Where a laundry basket may stand','Where household tasks are organised','Where fabrics are made fresh','Where clothes may be sorted','Where chores happen away from the kitchen','Where washing and drying may take place'],
+ 'Boiler room':['Find the closed doorway near the heating system — stay outside','Look outside the room that keeps the house warm','Find the outside of the heating room door','Where warmth starts, stop at the doorway','Find the door to the heating equipment; do not enter','Outside the place that supplies household heat','Seek the doorway to the house’s warmth','Stay outside the room responsible for warm radiators','Go only to the exterior of the heating room','Find the doorway to the room that helps heat the home'],
+ 'Snug':['Where a little quiet is welcome','Where a cosy chair might be waiting','Where you might curl up with a book','Where the house feels especially cosy','Where a small retreat offers peace','Where a soft seat invites a pause','Where a quiet conversation feels at home','Where you might take a break alone','Where a comfortable corner offers rest','Where a smaller sitting room may be found'],
+ 'Garden':['Where plants reach for the sky','Where fresh air surrounds you','Where flowers may bloom','Where a green space welcomes sunshine','Where birds may visit','Where the seasons change in view','Where soil helps things grow','Where you step outside for a breath of air','Where leaves rustle in the breeze','Where a gardener might spend an afternoon']
+ };
+ for(const room of [...Object.keys(window.HuntRoomRiddles),'Garden']){
+ const key=room.startsWith('Bedroom')?'Bedroom':room.toLowerCase().includes('bathroom')?'Bathroom':room;
+ const list=(extra[key]||[]).map(t=>room==='En-suite bathroom'?t+' beside a bedroom':t);
+ window.HuntRoomRiddles[room]=[...new Set([...(window.HuntRoomRiddles[room]||[]),...list])];
+ }
+})();

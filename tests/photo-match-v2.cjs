@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');global.window={};require('../photo-match.js');
+const {assess}=window.FamilyPhotoMatch;
+const n=48;
+const img=(fn)=>{const a=new Uint8ClampedArray(n*n*4);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=(y*n+x)*4,v=fn(x,y);a.set([v,v,v,255],i)}return a};
+const pattern=(x,y)=>120+65*Math.sin(x*.55)+48*Math.cos(y*.43)+20*Math.sin((x+y)*.4);
+const orig=img(pattern),shift=img((x,y)=>pattern(x-2,y+2)*.78+22),unrelated=img((x,y)=>120+90*Math.sin(y*1.27)),flat=img(()=>128);
+assert(assess(orig,orig).approved);
+assert(assess(orig,shift).approved);
+assert(!assess(orig,unrelated).approved);
+assert(!assess(flat,flat).approved);
+console.log('PASS: exact and shifted/dimmed synthetic match; unrelated and textureless images not automatically accepted');
